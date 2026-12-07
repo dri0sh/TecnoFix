@@ -16,6 +16,7 @@ namespace TecnoFix.Src.DTO.Statistics
 
     public class TechnicianOrderStatisticDto
     {
+        public int? TechnicianId { get; set; }
         public string TechnicianName { get; set; } = string.Empty;
         public int Quantity { get; set; }
     }

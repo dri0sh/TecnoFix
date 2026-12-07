@@ -24,6 +24,7 @@ builder.Services.AddDbContext<TecnoFixDbContext>(
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
 builder.Services.AddScoped<IRepairOrderService, RepairOrderService>();
+builder.Services.AddScoped<IOrderStatisticsService, OrderStatisticsService>();
 // Servicio de gestión del catálogo de tipos de equipo (ADM-001)
 builder.Services.AddScoped<IEquipmentTypeService, EquipmentTypeService>();
 
