@@ -60,44 +60,61 @@ export function Diagnosis() {
         }
     }
 
-    async function HandleSelectOrder(order: RepairOrderDiagnosisListDto) {
-        setErrorMessage(null);
-        setSuccessMessage(null);
-        setFieldErrors({});
+    
+async function HandleSelectOrder(order: RepairOrderDiagnosisListDto) {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setFieldErrors({});
 
-        if (order.status === "Recibida") {
-            setIsStarting(true);
-            setStartingOrderId(order.id);
+    const isNewDiagnosis = order.status === "Recibida";
 
-            try {
-                await StartOrderDiagnosis(order.id);
-
-                const updatedOrder = {
-                    ...order,
-                    status: "En diagnóstico"
-                };
-
-                setOrders((currentOrders) =>
-                    currentOrders.map((item) =>
-                        item.id === order.id ? updatedOrder : item
-                    )
-                );
-
-                setSelectedOrder(updatedOrder);
-            } catch (error) {
-                setErrorMessage(GetErrorMessage(error));
-            } finally {
-                setIsStarting(false);
-                setStartingOrderId(null);
-            }
-        } else {
-            setSelectedOrder(order);
+    const confirmed = await ConfirmAction(
+        isNewDiagnosis
+            ? "¿Estás seguro de que deseas iniciar el diagnóstico de esta orden?"
+            : "¿Deseas continuar con el diagnóstico de esta orden?",
+        {
+            "Número de orden": order.orderNumber,
+            "Cliente": order.clientName,
+            "Equipo": `${order.equipmentType} - ${order.brandModel}`
         }
+    );
 
-        setTechnicalDiagnosis("");
-        setLaborCost("");
-        setPartsCost("");
+    if (!confirmed) return;
+
+    if (isNewDiagnosis) {
+        setIsStarting(true);
+        setStartingOrderId(order.id);
+
+        try {
+            await StartOrderDiagnosis(order.id);
+
+            const updatedOrder = {
+                ...order,
+                status: "En diagnóstico"
+            };
+
+            setOrders((currentOrders) =>
+                currentOrders.map((item) =>
+                    item.id === order.id ? updatedOrder : item
+                )
+            );
+
+            setSelectedOrder(updatedOrder);
+        } catch (error) {
+            setErrorMessage(GetErrorMessage(error));
+        } finally {
+            setIsStarting(false);
+            setStartingOrderId(null);
+        }
+    } else {
+        setSelectedOrder(order);
     }
+
+    setTechnicalDiagnosis("");
+    setLaborCost("");
+    setPartsCost("");
+}
+
 
    function UpdateFieldError(field: DiagnosisField, value: string) {
     let error: string | undefined;
