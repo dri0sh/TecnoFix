@@ -7,8 +7,10 @@ using TecnoFix.Src.Data;
 using TecnoFix.Src.Services;
 using TecnoFix.Src.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Configuration.AddJsonFile(
     "appsettings.Local.json",
