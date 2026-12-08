@@ -101,4 +101,21 @@ public class RepairOrder
     /// Costo total: mano de obra más repuestos.
     /// </summary>
     public decimal? TotalCost { get; set; }
+
+    /// <summary>
+    /// Nombre de la persona que retira el equipo.
+    /// Queda nulo hasta que se registre la entrega.
+    /// </summary>
+    public string? DeliveredTo { get; set; }
+
+    /// <summary>
+    /// Observaciones realizadas durante la entrega (opcional).
+    /// </summary>
+    public string? DeliveryObservations { get; set; }
+
+    /// <summary>
+    /// Fecha y hora en que se entrega el equipo, en UTC.
+    /// Queda nulo hasta confirmar la entrega.
+    /// </summary>
+    public DateTime? DeliveredAt { get; set; }
 }
