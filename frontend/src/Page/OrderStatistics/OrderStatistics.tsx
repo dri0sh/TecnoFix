@@ -1,5 +1,4 @@
-
-import { useRef, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { es } from "date-fns/locale/es";
 
@@ -10,7 +9,7 @@ import {
 } from "../../Api/OrderStatistics";
 import type { OrderStatisticsDto } from "../../Types/OrderStatisticsType";
 import { HelpTooltip } from "../../Components/HelpTooltip";
-import { ShowError } from "../../Utils/Alert";
+import { ShowError, ShowSuccessToast } from "../../Utils/Alert";
 
 import "../../StandardPage.css";
 import "./OrderStatistics.css";
@@ -44,6 +43,20 @@ export function OrderStatistics() {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
 
+    const selectedStartDate = useMemo(
+        () => startDate
+            ? new Date(`${startDate}T00:00:00`)
+            : null,
+        [startDate]
+    );
+
+    const selectedEndDate = useMemo(
+        () => endDate
+            ? new Date(`${endDate}T00:00:00`)
+            : null,
+        [endDate]
+    );
+
     const [statistics, setStatistics] =
         useState<OrderStatisticsDto | null>(null);
 
@@ -56,9 +69,6 @@ export function OrderStatistics() {
 
     const [isStartCalendarOpen, setIsStartCalendarOpen] = useState(false);
     const [isEndCalendarOpen, setIsEndCalendarOpen] = useState(false);
-
-    const startCalendarButtonRef = useRef<HTMLButtonElement>(null);
-    const endCalendarButtonRef = useRef<HTMLButtonElement>(null);
 
     const hasOrders = statistics !== null && (
         statistics.ordersByStatus.length > 0 ||
@@ -176,6 +186,10 @@ export function OrderStatistics() {
             window.setTimeout(() => {
                 URL.revokeObjectURL(fileUrl);
             }, 1000);
+
+            await ShowSuccessToast(
+                "PDF generado y descargado correctamente."
+            );
         } catch (error) {
             await ShowError(GetErrorMessage(error));
         } finally {
@@ -227,14 +241,8 @@ export function OrderStatistics() {
                                 <div className="orderStatisticsPage__datePickerControl">
                                     <DatePicker
                                         id="statisticsStartDate"
-                                        selected={
-                                            startDate
-                                                ? new Date(`${startDate}T00:00:00`)
-                                                : null
-                                        }
-                                        selectsRange={false}
-                                        selectsMultiple={false}
-                                        onChange={(date) => {
+                                        selected={selectedStartDate}
+                                        onChange={(date: Date | null) => {
                                             HandleStartDateChange(
                                                 date
                                                     ? FormatDateToInputValue(date)
@@ -248,7 +256,6 @@ export function OrderStatistics() {
                                         autoComplete="off"
                                         disabled={isLoading || isExporting}
                                         open={isStartCalendarOpen}
-                                        popperTargetRef={startCalendarButtonRef}
                                         popperPlacement="bottom-end"
                                         preventOpenOnFocus
                                         onClickOutside={() =>
@@ -273,7 +280,6 @@ export function OrderStatistics() {
                                     />
 
                                     <button
-                                        ref={startCalendarButtonRef}
                                         type="button"
                                         className="orderStatisticsPage__calendarButton"
                                         aria-label="Abrir calendario de fecha de inicio"
@@ -329,14 +335,8 @@ export function OrderStatistics() {
                                 <div className="orderStatisticsPage__datePickerControl">
                                     <DatePicker
                                         id="statisticsEndDate"
-                                        selected={
-                                            endDate
-                                                ? new Date(`${endDate}T00:00:00`)
-                                                : null
-                                        }
-                                        selectsRange={false}
-                                        selectsMultiple={false}
-                                        onChange={(date) => {
+                                        selected={selectedEndDate}
+                                        onChange={(date: Date | null) => {
                                             HandleEndDateChange(
                                                 date
                                                     ? FormatDateToInputValue(date)
@@ -350,7 +350,6 @@ export function OrderStatistics() {
                                         autoComplete="off"
                                         disabled={isLoading || isExporting}
                                         open={isEndCalendarOpen}
-                                        popperTargetRef={endCalendarButtonRef}
                                         popperPlacement="bottom-end"
                                         preventOpenOnFocus
                                         onClickOutside={() =>
@@ -375,7 +374,6 @@ export function OrderStatistics() {
                                     />
 
                                     <button
-                                        ref={endCalendarButtonRef}
                                         type="button"
                                         className="orderStatisticsPage__calendarButton"
                                         aria-label="Abrir calendario de fecha de término"
