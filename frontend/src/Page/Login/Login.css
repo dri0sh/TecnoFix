@@ -56,21 +56,9 @@
   margin-bottom: 1.5rem;
 }
 
-.loginPage__icon {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 12px;
-  color: var(--primary-color);
-  background: var(--primary-soft-color);
-}
-
-.loginPage__name {
-  font-size: 1.4rem;
-  font-weight: 900;
-  letter-spacing: 0.01em;
+.loginPage__logo {
+  display: block;
+  height: 3.2rem;
 }
 
 /* Título y subtítulo */
