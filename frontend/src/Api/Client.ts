@@ -88,3 +88,51 @@ throw new ApiError(errorMessage, fieldErrors);
 
     return body as TResponse;
 }
+
+/**
+ * Realiza una petición HTTP cuyo resultado exitoso es un archivo.
+ *
+ * Mantiene las credenciales de sesión y utiliza el mismo formato
+ * de errores que las peticiones JSON.
+ *
+ * @param path Ruta del endpoint del backend.
+ * @param options Opciones de la petición HTTP.
+ * @returns Archivo recibido desde el backend.
+ * @throws ApiError cuando el backend responde con un código no exitoso.
+ */
+export async function ApiFetchBlob(
+    path: string,
+    options: RequestInit = {}
+): Promise<Blob> {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers
+        }
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const errorMessage = ExtractErrorMessage(body);
+
+        const fieldErrors: Record<string, string> = {
+            ...(body?.fieldErrors ?? {})
+        };
+
+        if (body?.errors) {
+            const errors = body.errors as Record<string, string[]>;
+
+            for (const [field, messages] of Object.entries(errors)) {
+                if (messages.length > 0 && !fieldErrors[field]) {
+                    fieldErrors[field] = messages[0];
+                }
+            }
+        }
+
+        throw new ApiError(errorMessage, fieldErrors);
+    }
+
+    return response.blob();
+}

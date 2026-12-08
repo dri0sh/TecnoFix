@@ -45,6 +45,12 @@ export const MENU_OPTIONS: MenuOption[] = [
         roles: ["cliente"]
     },
     {
+        label: "Estadísticas de órdenes",
+        path: "/order-statistics",
+        description: "Consulta las estadísticas de las órdenes de reparación.",
+        roles: ["administrador"]
+    },
+    {
         label: "Cambiar contraseña",
         path: "/change-password",
         description: "Actualiza la contraseña de tu cuenta.",

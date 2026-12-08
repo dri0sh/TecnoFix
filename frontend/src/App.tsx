@@ -13,6 +13,7 @@ import { Home } from "./Page/Home/Home";
 import { OrderTracking } from "./Page/OrderTracking/OrderTracking";
 import { HOME_ROUTE } from "./Utils/Menu";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
+import { OrderStatistics } from "./Page/OrderStatistics/OrderStatistics";
 
 function AppRoutes() {
     const { isAuthenticated, isLoading } = useAuth();
@@ -117,6 +118,14 @@ function AppRoutes() {
                     element={
                         <ProtectedRoute allowedRoles={["cliente"]}>
                             <OrderTracking />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/order-statistics"
+                    element={
+                        <ProtectedRoute allowedRoles={["administrador"]}>
+                            <OrderStatistics />
                         </ProtectedRoute>
                     }
                 />
