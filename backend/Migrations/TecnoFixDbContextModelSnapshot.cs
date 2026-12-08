@@ -112,6 +112,15 @@ namespace backend.Migrations
                     b.Property<int>("ClientId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeliveredTo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DeliveryObservations")
+                        .HasColumnType("text");
+
                     b.Property<int>("EquipmentTypeId")
                         .HasColumnType("integer");
 
