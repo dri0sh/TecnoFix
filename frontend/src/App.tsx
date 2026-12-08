@@ -11,6 +11,7 @@ import { Diagnosis } from "./Page/Diagnosis/Diagnosis";
 import { EquipmentTypes } from "./Page/EquipmentTypes/EquipmentTypes";
 import { Home } from "./Page/Home/Home";
 import { OrderTracking } from "./Page/OrderTracking/OrderTracking";
+import { OrderStatus } from "./Page/OrderStatus/OrderStatus";
 import { HOME_ROUTE } from "./Utils/Menu";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
 
@@ -112,6 +113,15 @@ function AppRoutes() {
                         </ProtectedRoute>
                     }
                 />
+                <Route
+                    path="/order-status"
+                    element={
+                        <ProtectedRoute allowedRoles={["tecnico"]}>
+                            <OrderStatus />
+                        </ProtectedRoute>
+                    }
+                />
+
                 <Route
                     path="/order-tracking"
                     element={

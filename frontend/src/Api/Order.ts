@@ -7,7 +7,9 @@ import type {
     RepairOrderDiagnosisRequestDto,
     RepairOrderDiagnosisResponseDto,
     OrderTrackingDto,
-    OrderTrackingListItemDto
+    OrderTrackingListItemDto,
+    OrderStatusListItemDto,
+    OrderStatusResultDto
 } from "../Types/OrderType";
 
 /**
@@ -85,4 +87,31 @@ export function GetClientOrders(): Promise<OrderTrackingListItemDto[]> {
  */
 export function GetOrderTracking(orderId: number): Promise<OrderTrackingDto> {
     return ApiFetch<OrderTrackingDto>(`/orders/${orderId}/tracking`);
+}
+
+/**
+ * Obtiene todas las órdenes con su técnico responsable (ORD-004).
+ */
+export function GetOrdersForStatusUpdate(): Promise<OrderStatusListItemDto[]> {
+    return ApiFetch<OrderStatusListItemDto[]>("/orders/status");
+}
+
+/**
+ * Registra un avance en una orden En reparación, sin cambiar su estado (ORD-004).
+ */
+export function RegisterOrderProgress(orderId: number, comment: string): Promise<OrderStatusResultDto> {
+    return ApiFetch<OrderStatusResultDto>(`/orders/status/${orderId}/progress`, {
+        method: "POST",
+        body: JSON.stringify({ comment })
+    });
+}
+
+/**
+ * Pasa una orden de En reparación a Lista para retiro y avisa al cliente por correo (ORD-004).
+ */
+export function MarkOrderReadyForPickup(orderId: number, comment: string): Promise<OrderStatusResultDto> {
+    return ApiFetch<OrderStatusResultDto>(`/orders/status/${orderId}/ready-for-pickup`, {
+        method: "PUT",
+        body: JSON.stringify({ comment })
+    });
 }
