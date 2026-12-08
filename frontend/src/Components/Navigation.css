@@ -13,10 +13,15 @@
 }
 
 .navigation__brand {
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: #111111;
+    display: flex;
+    align-items: center;
     text-decoration: none;
+}
+
+/* Logo aprobado por el cliente */
+.navigation__logo {
+    display: block;
+    height: 2.4rem;
 }
 
 .navigation__links {

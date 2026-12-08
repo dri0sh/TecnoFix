@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GetMenuOptions, HOME_ROUTE } from "../Utils/Menu";
 import { Logout as LogoutRequest } from "../Api/Auth";
 import { useAuth } from "../Context/AuthContext";
+import logo from "../assets/logo.png";
 import "./Navigation.css";
 
 /**
@@ -47,7 +48,7 @@ export function Navigation() {
     return (
         <nav className="navigation">
             <Link to={HOME_ROUTE} className="navigation__brand">
-                TecnoFix
+                <img src={logo} alt="TecnoFix" className="navigation__logo" />
             </Link>
 
             <div className="navigation__links">
