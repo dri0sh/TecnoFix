@@ -27,8 +27,19 @@ public static class PdfFormat
 {
     private static readonly CultureInfo ChileCulture = new("es-CL");
 
-    private static readonly TimeZoneInfo ChileTimeZone =
-        TimeZoneInfo.FindSystemTimeZoneById("America/Santiago");
+    private static readonly TimeZoneInfo ChileTimeZone = GetChileTimeZone();
+
+    private static TimeZoneInfo GetChileTimeZone()
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("America/Santiago");
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Pacific SA Standard Time");
+        }
+    }
 
     // Las fechas se guardan en UTC y se muestran en hora de Chile
     public static string Date(DateTime utcDate)

@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
-QuestPDF.Settings.License = LicenseType.Community;
 
 // Licencia gratuita de QuestPDF para generar los PDF
 QuestPDF.Settings.License = LicenseType.Community;
