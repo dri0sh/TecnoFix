@@ -39,6 +39,12 @@ export const MENU_OPTIONS: MenuOption[] = [
         roles: ["tecnico"]
     },
     {
+        label: "Actualizar estado",
+        path: "/order-status",
+        description: "Registra avances de las órdenes en reparación y pásalas a Lista para retiro.",
+        roles: ["tecnico"]
+    },
+    {
         label: "Seguimiento de órdenes",
         path: "/order-tracking",
         description: "Consulta el estado y el historial de tus órdenes de reparación.",

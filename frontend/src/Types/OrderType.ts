@@ -105,3 +105,24 @@ export interface OrderTrackingDto {
     budget: OrderTrackingBudgetDto | null;
     logs: OrderTrackingLogDto[];
 }
+
+// Orden del listado de actualizar estado (ORD-004)
+export interface OrderStatusListItemDto {
+    id: number;
+    orderNumber: string;
+    clientName: string;
+    equipmentType: string;
+    brandModel: string;
+    reportedFault: string;
+    status: string;
+    responsibleTechnician: string;
+    canUpdate: boolean;
+}
+
+// Resultado de registrar un avance o pasar a Lista para retiro (ORD-004)
+export interface OrderStatusResultDto {
+    success: boolean;
+    message: string;
+    emailSent: boolean;
+    fieldErrors: Record<string, string>;
+}

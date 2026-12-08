@@ -12,6 +12,9 @@ using QuestPDF.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = LicenseType.Community;
 
+// Licencia gratuita de QuestPDF para generar los PDF
+QuestPDF.Settings.License = LicenseType.Community;
+
 builder.Configuration.AddJsonFile(
     "appsettings.Local.json",
     optional: true,
@@ -28,6 +31,7 @@ builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
 builder.Services.AddScoped<IRepairOrderService, RepairOrderService>();
 builder.Services.AddScoped<IOrderStatisticsService, OrderStatisticsService>();
 builder.Services.AddScoped<IOrderStatisticsPdfService, OrderStatisticsPdfService>();
+builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
 // Servicio de gestión del catálogo de tipos de equipo (ADM-001)
 builder.Services.AddScoped<IEquipmentTypeService, EquipmentTypeService>();
 
