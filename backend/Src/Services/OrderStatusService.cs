@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.EntityFrameworkCore;
 using TecnoFix.Src.Data;
 using TecnoFix.Src.DTO.Order;
@@ -12,9 +13,13 @@ namespace TecnoFix.Src.Services;
 /// </summary>
 /// <param name="context">Contexto de acceso a la base de datos.</param>
 /// <param name="repairOrderService">Servicio de órdenes; se reutiliza el seguimiento de ORD-005 para el PDF.</param>
+/// <param name="emailSender">Servicio para enviar el correo al cliente.</param>
+/// <param name="logger">Registra los errores al enviar el correo.</param>
 public class OrderStatusService(
     TecnoFixDbContext context,
-    IRepairOrderService repairOrderService) : IOrderStatusService
+    IRepairOrderService repairOrderService,
+    IEmailSender emailSender,
+    ILogger<OrderStatusService> logger) : IOrderStatusService
 {
     // Texto para las órdenes que aún no tienen técnico responsable
     private const string UNASSIGNED_TECHNICIAN = "Sin asignar";
@@ -24,6 +29,8 @@ public class OrderStatusService(
 
     private readonly TecnoFixDbContext _context = context;
     private readonly IRepairOrderService _repairOrderService = repairOrderService;
+    private readonly IEmailSender _emailSender = emailSender;
+    private readonly ILogger<OrderStatusService> _logger = logger;
 
     /// <inheritdoc />
     public async Task<List<OrderStatusListItemDto>> GetOrdersAsync()
@@ -137,10 +144,17 @@ public class OrderStatusService(
 
         await _context.SaveChangesAsync();
 
+        // 4. Se avisa al cliente por correo con el reporte en PDF.
+        // Si el correo falla, el cambio de estado se mantiene igual.
+        var emailSent = await SendReadyForPickupEmailAsync(order.Id);
+
         return new OrderStatusResultDto
         {
             Success = true,
-            Message = "La orden quedó Lista para retiro"
+            EmailSent = emailSent,
+            Message = emailSent
+                ? "La orden quedó Lista para retiro y se envió el correo al cliente"
+                : "El estado se actualizó, pero no se pudo enviar el correo al cliente"
         };
     }
 
@@ -167,6 +181,57 @@ public class OrderStatusService(
         }
 
         return new OrderReportDocument(tracking, order.ClientName).ToPdf();
+    }
+
+    // Envía al cliente el aviso de retiro con el reporte de la orden adjunto
+    private async Task<bool> SendReadyForPickupEmailAsync(int orderId)
+    {
+        try
+        {
+            var order = await _context.RepairOrders
+                .AsNoTracking()
+                .Where(order => order.Id == orderId)
+                .Select(order => new
+                {
+                    order.OrderNumber,
+                    order.BrandModel,
+                    ClientName = order.Client.Name,
+                    ClientEmail = order.Client.Email
+                })
+                .FirstAsync();
+
+            var pdf = await GetOrderReportAsync(orderId);
+
+            if (pdf == null)
+            {
+                return false;
+            }
+
+            var emailBody = $"""
+                <div style="font-family: Arial, sans-serif; font-size: 14px; color: #111111; max-width: 480px;">
+                    <h2 style="color: #3a35e0;">Tu equipo está listo para retiro</h2>
+                    <p>Hola, {WebUtility.HtmlEncode(order.ClientName)}:</p>
+                    <p>La reparación de tu equipo <strong>{WebUtility.HtmlEncode(order.BrandModel)}</strong>
+                    (orden N.º {order.OrderNumber}) está terminada y ya puedes retirarlo.</p>
+                    <p>Te adjuntamos el reporte de la orden con el presupuesto y el historial de la reparación.</p>
+                    <hr style="border: none; border-top: 1px solid #e3e3e8; margin: 20px 0;">
+                    <p style="font-size: 12px; color: #6b6b78;">Este es un correo automático, por favor no respondas.</p>
+                </div>
+                """;
+
+            await _emailSender.SendEmailAsync(
+                order.ClientEmail,
+                $"Tu equipo está listo para retiro - Orden N.º {order.OrderNumber}",
+                emailBody,
+                new EmailAttachment($"orden-{order.OrderNumber}.pdf", pdf, "application/pdf"));
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "No se pudo enviar el correo de la orden {OrderId}", orderId);
+            return false;
+        }
     }
 
     // Revisa el comentario; se usa en el avance y en el cambio a Lista para retiro

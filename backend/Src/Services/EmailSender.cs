@@ -26,13 +26,17 @@ public class SendGridEmailSender(IConfiguration configuration) : IEmailSender
     /// <param name="htmlBody">
     /// Cuerpo del correo electrónico en formato HTML.
     /// </param>
+    /// <param name="attachment">
+    /// Archivo adjunto opcional.
+    /// </param>
     /// <returns>
     /// Una tarea que representa la operación de envío del correo.
     /// </returns>
     public async Task SendEmailAsync(
         string recipient,
         string subject,
-        string htmlBody)
+        string htmlBody,
+        EmailAttachment? attachment = null)
     {
         var apiKey = _configuration["SendGrid:ApiKey"] ?? throw new InvalidOperationException("Falta configurar SendGrid:ApiKey");
 
@@ -51,6 +55,15 @@ public class SendGridEmailSender(IConfiguration configuration) : IEmailSender
             subject,
             plainTextContent: true ? htmlBody : null,
             htmlContent: htmlBody);
+
+        // Adjunto opcional (ORD-004 envía el reporte de la orden en PDF)
+        if (attachment != null)
+        {
+            message.AddAttachment(
+                attachment.FileName,
+                Convert.ToBase64String(attachment.Content),
+                attachment.ContentType);
+        }
 
         var response = await client.SendEmailAsync(message);
 

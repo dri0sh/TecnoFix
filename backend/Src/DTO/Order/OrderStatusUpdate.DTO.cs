@@ -42,6 +42,9 @@ public class OrderStatusResultDto
 
     public string Message { get; set; } = string.Empty;
 
+    // Indica si se pudo enviar el correo al cliente (solo al pasar a Lista para retiro)
+    public bool EmailSent { get; set; }
+
     // Errores por campo, para mostrarlos debajo de cada uno
     public Dictionary<string, string> FieldErrors { get; set; } = [];
 }
