@@ -126,3 +126,25 @@ export interface OrderStatusResultDto {
     emailSent: boolean;
     fieldErrors: Record<string, string>;
 }
+
+
+// Orden disponible para registrar una entrega (ORD-006)
+export interface RepairOrderDeliveryListDto {
+    id: number;
+    orderNumber: string;
+    clientName: string;
+    equipmentType: string;
+    brandModel: string;
+    status: string;
+}
+
+// Datos enviados para registrar la entrega de un equipo (ORD-006)
+export interface RepairOrderDeliveryRequestDto {
+    deliveredTo: string;
+    deliveryObservations: string | null;
+}
+
+// Respuesta al registrar la entrega (ORD-006)
+export interface RepairOrderDeliveryResponseDto {
+    message: string;
+}

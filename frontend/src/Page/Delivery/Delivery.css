@@ -1,0 +1,132 @@
+
+.deliveryPage__orderList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.deliveryPage__order {
+    padding: 1.4rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--background-color);
+}
+
+.deliveryPage__orderHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.deliveryPage__orderInfo h3 {
+    margin: 0 0 0.8rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.deliveryPage__orderInfo p {
+    margin: 0.45rem 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.deliveryPage__status {
+    display: inline-block;
+    margin-top: 0.7rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    background: #eeedff;
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.deliveryPage__openButton,
+.deliveryPage__saveButton {
+    min-height: 3.2rem;
+    padding: 0.8rem 1rem;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary-color);
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.deliveryPage__openButton:hover,
+.deliveryPage__saveButton:hover {
+    filter: brightness(1.12);
+}
+
+.deliveryPage__cancelButton {
+    min-height: 3.2rem;
+    padding: 0.8rem 1rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--text-color);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.deliveryPage__cancelButton:hover {
+    background: #f5f5f7;
+}
+
+.deliveryPage__form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.deliveryPage__formButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.deliveryPage__counter {
+    margin: 5px 0 0;
+    color: var(--muted-text-color);
+    font-size: 12px;
+    text-align: right;
+}
+
+.deliveryPage__empty {
+    padding: 20px;
+    text-align: center;
+    color: var(--muted-text-color);
+}
+
+.deliveryPage__openButton:disabled,
+.deliveryPage__saveButton:disabled,
+.deliveryPage__cancelButton:disabled {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+@media (max-width: 600px) {
+    .deliveryPage__orderHeader {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .deliveryPage__openButton {
+        width: 100%;
+    }
+
+    .deliveryPage__formButtons {
+        flex-direction: column-reverse;
+    }
+
+    .deliveryPage__formButtons button {
+        width: 100%;
+    }
+}
