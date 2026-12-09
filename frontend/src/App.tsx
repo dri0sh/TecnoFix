@@ -15,12 +15,13 @@ import { OrderStatus } from "./Page/OrderStatus/OrderStatus";
 import { HOME_ROUTE } from "./Utils/Menu";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
 import { Delivery } from "./Page/Delivery/Delivery";
+import { Loader } from "./Components/Loader";
 
 function AppRoutes() {
     const { isAuthenticated, isLoading } = useAuth();
 
     if (isLoading) {
-        return <div>Cargando aplicación...</div>;
+        return <Loader message="Cargando aplicación..." />;
     }
 
     return (
