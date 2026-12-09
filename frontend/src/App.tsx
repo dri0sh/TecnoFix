@@ -14,6 +14,7 @@ import { OrderTracking } from "./Page/OrderTracking/OrderTracking";
 import { OrderStatus } from "./Page/OrderStatus/OrderStatus";
 import { HOME_ROUTE } from "./Utils/Menu";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
+import { Delivery } from "./Page/Delivery/Delivery";
 
 function AppRoutes() {
     const { isAuthenticated, isLoading } = useAuth();
@@ -128,6 +129,15 @@ function AppRoutes() {
                         <ProtectedRoute allowedRoles={["cliente"]}>
                             <OrderTracking />
                         </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/delivery"
+                    element={
+                <ProtectedRoute allowedRoles={["tecnico", "administrador"]}>
+                  <Delivery />
+                </ProtectedRoute>
                     }
                 />
             </Routes>

@@ -9,7 +9,10 @@ import type {
     OrderTrackingDto,
     OrderTrackingListItemDto,
     OrderStatusListItemDto,
-    OrderStatusResultDto
+    OrderStatusResultDto,
+    RepairOrderDeliveryListDto,
+    RepairOrderDeliveryRequestDto,
+    RepairOrderDeliveryResponseDto
 } from "../Types/OrderType";
 
 /**
@@ -115,3 +118,25 @@ export function MarkOrderReadyForPickup(orderId: number, comment: string): Promi
         body: JSON.stringify({ comment })
     });
 }
+
+
+/**
+ * Obtiene las órdenes pendientes de entrega (ORD-006).
+ */
+export function GetOrdersForDelivery(): Promise<RepairOrderDeliveryListDto[]> {
+    return ApiFetch<RepairOrderDeliveryListDto[]>("/orders/delivery");
+}
+
+/**
+ * Registra la entrega de un equipo (ORD-006).
+ */
+export function RegisterOrderDelivery(
+    orderId: number,
+    request: RepairOrderDeliveryRequestDto
+): Promise<RepairOrderDeliveryResponseDto> {
+    return ApiFetch<RepairOrderDeliveryResponseDto>(`/orders/${orderId}/delivery`, {
+        method: "POST",
+        body: JSON.stringify(request)
+    });
+}
+
