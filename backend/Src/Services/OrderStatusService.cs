@@ -106,7 +106,7 @@ public class OrderStatusService(
     {
         // 1. El comentario es obligatorio
         var cleanComment = comment?.Trim() ?? string.Empty;
-        var commentError = ValidateComment(cleanComment, "Debe ingresar un comentario");
+        var commentError = ValidateComment(cleanComment, "Debe ingresar un comentario del avance");
 
         if (commentError != null)
         {
@@ -211,9 +211,9 @@ public class OrderStatusService(
                 <div style="font-family: Arial, sans-serif; font-size: 14px; color: #111111; max-width: 480px;">
                     <h2 style="color: #3a35e0;">Tu equipo está listo para retiro</h2>
                     <p>Hola, {WebUtility.HtmlEncode(order.ClientName)}:</p>
-                    <p>La reparación de tu equipo <strong>{WebUtility.HtmlEncode(order.BrandModel)}</strong>
-                    (orden N.º {order.OrderNumber}) está terminada y ya puedes retirarlo.</p>
-                    <p>Te adjuntamos el reporte de la orden con el presupuesto y el historial de la reparación.</p>
+                    <p>Tu equipo <strong>{WebUtility.HtmlEncode(order.BrandModel)}</strong>
+                    (orden N.º {order.OrderNumber}) ya está disponible para retiro.</p>
+                    <p>Te adjuntamos el reporte de la orden con el presupuesto y el historial de la atención.</p>
                     <hr style="border: none; border-top: 1px solid #e3e3e8; margin: 20px 0;">
                     <p style="font-size: 12px; color: #6b6b78;">Este es un correo automático, por favor no respondas.</p>
                 </div>
