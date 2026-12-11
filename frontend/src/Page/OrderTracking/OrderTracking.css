@@ -415,24 +415,23 @@
   font-size: 0.85rem;
 }
 
-/* Responsable de cada evento y su rol */
+/* Responsable del cambio de estado */
 
 .orderTracking__logResponsible {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.4rem 0 0;
-  font-size: 0.78rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
   color: var(--muted-text-color);
 }
 
-.orderTracking__roleBadge {
-  padding: 0.1rem 0.55rem;
+/* Rol del responsable, a la derecha de su nombre */
+
+.orderTracking__logRole {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--badge-text-color);
-  background: var(--badge-background);
+  color: var(--primary-color);
+  background: var(--primary-soft-color);
   border-radius: 999px;
 }
 
