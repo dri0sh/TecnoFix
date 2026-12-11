@@ -109,8 +109,7 @@ public class RepairOrderDeliveryService(TecnoFixDbContext context)
             ResponsibleId = responsibleId,
             PreviousStatus = previousStatus,
             NewStatus = OrderStatus.Delivered,
-            Comment = "Equipo entregado a " + deliveredTo +
-                      (observations != null ? ". Observaciones: " + observations : ".")
+            Comment = "Equipo entregado a " + deliveredTo + "."
         });
 
         await _context.SaveChangesAsync();
