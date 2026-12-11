@@ -337,16 +337,27 @@
   font-size: 0.9rem;
 }
 
+/* Total: mismo estilo que el total de «Registrar diagnóstico» (caja gris con el monto en azul) */
+
 .orderTracking__budgetRow--total {
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--border-color);
+  align-items: center;
+  margin-top: 0.5rem;
+  padding: 1.3rem;
+  background: #e3e3e3;
+  border: 1.5px solid #2b2b33;
+  border-radius: 14px;
 }
 
-.orderTracking__budgetRow--total dt,
-.orderTracking__budgetRow--total dd {
+.orderTracking__budgetRow--total dt {
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 400;
   color: var(--text-color);
+}
+
+.orderTracking__budgetRow--total dd {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--primary-color);
 }
 
 /* Línea de tiempo */

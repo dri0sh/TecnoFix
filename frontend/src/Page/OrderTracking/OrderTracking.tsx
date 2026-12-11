@@ -413,7 +413,7 @@ export function OrderTracking() {
                                         </div>
 
                                         <div className="orderTracking__budgetRow orderTracking__budgetRow--total">
-                                            <dt>Total</dt>
+                                            <dt>Total del presupuesto</dt>
                                             <dd>{FormatCurrency(tracking.budget.totalCost)}</dd>
                                         </div>
                                     </dl>
