@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { LuCheck, LuClock, LuHistory, LuInfo, LuLaptop, LuReceipt } from "react-icons/lu";
 import { GetClientOrders, GetOrderTracking } from "../../Api/Order";
+import { BudgetDecision } from "../../Components/BudgetDecision";
 import type {
     OrderStatusCode,
     OrderTrackingDto,
@@ -116,10 +117,7 @@ function GetFilledSteps(statusCode: OrderStatusCode): number {
     return STATUS_STEPS.indexOf(statusCode) + 1;
 }
 
-/**
- * Bitácora en línea de tiempo: el evento más reciente va primero y lleva el check.
- * Cada evento muestra su estado, fecha, comentario y el responsable con su rol.
- */
+/** Bitácora en línea de tiempo: el evento más reciente va primero y lleva el check. */
 function LogTimeline({ logs }: { logs: OrderTrackingLogDto[] }) {
     return (
         <ol className="orderTracking__timeline">
@@ -138,10 +136,11 @@ function LogTimeline({ logs }: { logs: OrderTrackingLogDto[] }) {
                     <p className="orderTracking__logStatus">{log.status}</p>
                     <p className="orderTracking__logDate">{FormatDateTime(log.createdAt)}</p>
                     <p className="orderTracking__logComment">{log.comment}</p>
-
                     <p className="orderTracking__logResponsible">
-                        {log.responsibleName}
-                        <span className="orderTracking__roleBadge">{log.responsibleRole}</span>
+                        Responsable: {log.responsibleName}
+                        {log.responsibleRole && (
+                            <span className="orderTracking__logRole">{GetRoleDisplayName(log.responsibleRole)}</span>
+                        )}
                     </p>
                 </li>
             ))}
@@ -153,6 +152,7 @@ function LogTimeline({ logs }: { logs: OrderTrackingLogDto[] }) {
  * Vista para que el cliente consulte el seguimiento de sus órdenes (ORD-005).
  * Muestra el estado actual, los datos del equipo, el presupuesto (si existe)
  * y la bitácora de estados. El backend entrega solo las órdenes del cliente autenticado.
+ * Dentro del presupuesto se usa el componente BudgetDecision para aprobarlo o rechazarlo (ORD-003).
  */
 export function OrderTracking() {
     const [orders, setOrders] = useState<OrderTrackingListItemDto[]>([]);
@@ -209,6 +209,17 @@ export function OrderTracking() {
             isCancelled = true;
         };
     }, [selectedOrderId]);
+
+    /** Vuelve a cargar la orden seleccionada, por ejemplo después de decidir el presupuesto (ORD-003). */
+    async function ReloadTracking() {
+        if (selectedOrderId === null) return;
+
+        try {
+            setTracking(await GetOrderTracking(selectedOrderId));
+        } catch (error: unknown) {
+            setErrorMessage(GetErrorMessage(error));
+        }
+    }
 
     const statusMessage = tracking ? STATUS_MESSAGES[tracking.statusCode] : null;
     const filledSteps = tracking ? GetFilledSteps(tracking.statusCode) : 0;
@@ -315,6 +326,7 @@ export function OrderTracking() {
                                                 }
                                             />
 
+                                            {/* Nombre del estado bajo su barra (sugerencia del profesor) */}
                                             <span
                                                 className={
                                                     "orderTracking__stepLabel" +
@@ -322,7 +334,7 @@ export function OrderTracking() {
                                                     (isCurrent && isRejected ? " orderTracking__stepLabel--rejected" : "")
                                                 }
                                             >
-                                                {STEP_LABELS[step]}
+                                                {isCurrent && isRejected ? STEP_LABELS.Rejected : STEP_LABELS[step]}
                                             </span>
                                         </div>
                                     );
@@ -381,29 +393,39 @@ export function OrderTracking() {
                             </h2>
 
                             {tracking.budget ? (
-                                <dl className="orderTracking__budget">
-                                    {tracking.budget.technicalDiagnosis && (
-                                        <div className="orderTracking__budgetWide">
-                                            <dt>Diagnóstico técnico</dt>
-                                            <dd>{tracking.budget.technicalDiagnosis}</dd>
+                                <>
+                                    <dl className="orderTracking__budget">
+                                        {tracking.budget.technicalDiagnosis && (
+                                            <div className="orderTracking__budgetWide">
+                                                <dt>Diagnóstico técnico</dt>
+                                                <dd>{tracking.budget.technicalDiagnosis}</dd>
+                                            </div>
+                                        )}
+
+                                        <div className="orderTracking__budgetRow">
+                                            <dt>Mano de obra</dt>
+                                            <dd>{FormatCurrency(tracking.budget.laborCost)}</dd>
                                         </div>
-                                    )}
 
-                                    <div className="orderTracking__budgetRow">
-                                        <dt>Mano de obra</dt>
-                                        <dd>{FormatCurrency(tracking.budget.laborCost)}</dd>
-                                    </div>
+                                        <div className="orderTracking__budgetRow">
+                                            <dt>Repuestos</dt>
+                                            <dd>{FormatCurrency(tracking.budget.partsCost)}</dd>
+                                        </div>
 
-                                    <div className="orderTracking__budgetRow">
-                                        <dt>Repuestos</dt>
-                                        <dd>{FormatCurrency(tracking.budget.partsCost)}</dd>
-                                    </div>
+                                        <div className="orderTracking__budgetRow orderTracking__budgetRow--total">
+                                            <dt>Total</dt>
+                                            <dd>{FormatCurrency(tracking.budget.totalCost)}</dd>
+                                        </div>
+                                    </dl>
 
-                                    <div className="orderTracking__budgetRow orderTracking__budgetRow--total">
-                                        <dt>Total</dt>
-                                        <dd>{FormatCurrency(tracking.budget.totalCost)}</dd>
-                                    </div>
-                                </dl>
+                                    {/* ORD-003: aprobar o rechazar el presupuesto */}
+                                    <BudgetDecision
+                                        key={tracking.id}
+                                        orderId={tracking.id}
+                                        statusCode={tracking.statusCode}
+                                        onFinished={ReloadTracking}
+                                    />
+                                </>
                             ) : (
                                 <div className="orderTracking__placeholder">
                                     <LuClock size={ICON_SIZE} aria-hidden="true" />

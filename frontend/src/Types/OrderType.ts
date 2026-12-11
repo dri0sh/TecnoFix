@@ -105,3 +105,10 @@ export interface OrderTrackingDto {
     budget: OrderTrackingBudgetDto | null;
     logs: OrderTrackingLogDto[];
 }
+
+// Respuesta al aprobar o rechazar el presupuesto (ORD-003)
+export interface BudgetDecisionResponseDto {
+    message: string;
+    status: string;
+    statusCode: OrderStatusCode;
+}

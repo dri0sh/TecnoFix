@@ -1,13 +1,14 @@
 import { ApiFetch } from "./Client";
 import type {
+    BudgetDecisionResponseDto,
+    OrderTrackingDto,
+    OrderTrackingListItemDto,
     RepairOrderCreateRequestDto,
     RepairOrderCreateResponseDto,
-    RepairOrderFormOptionsDto,
     RepairOrderDiagnosisListDto,
     RepairOrderDiagnosisRequestDto,
     RepairOrderDiagnosisResponseDto,
-    OrderTrackingDto,
-    OrderTrackingListItemDto
+    RepairOrderFormOptionsDto
 } from "../Types/OrderType";
 
 /**
@@ -28,7 +29,6 @@ export function RegisterRepairOrder(
         body: JSON.stringify(request)
     });
 }
-
 
 /**
  * Registra un nuevo tipo de equipo desde el formulario de registrar orden (ORD-001).
@@ -85,4 +85,17 @@ export function GetClientOrders(): Promise<OrderTrackingListItemDto[]> {
  */
 export function GetOrderTracking(orderId: number): Promise<OrderTrackingDto> {
     return ApiFetch<OrderTrackingDto>(`/orders/${orderId}/tracking`);
+}
+
+/**
+ * Aprueba o rechaza el presupuesto de una orden del cliente autenticado (ORD-003).
+ *
+ * @param orderId Identificador de la orden.
+ * @param approve True para aprobar y false para rechazar.
+ */
+export function DecideBudget(orderId: number, approve: boolean): Promise<BudgetDecisionResponseDto> {
+    return ApiFetch<BudgetDecisionResponseDto>(`/orders/${orderId}/budget-decision`, {
+        method: "PUT",
+        body: JSON.stringify({ approve })
+    });
 }
