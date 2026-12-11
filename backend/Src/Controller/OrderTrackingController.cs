@@ -14,9 +14,12 @@ namespace TecnoFix.Src.Controller;
 /// <param name="repairOrderService">Servicio de órdenes inyectado.</param>
 [ApiController]
 [Route("api/orders")]
-public class OrderTrackingController(IRepairOrderService repairOrderService) : ControllerBase
+public class OrderTrackingController(
+    IRepairOrderService repairOrderService,
+    IRepairOrderDeliveryService repairOrderDeliveryService) : ControllerBase
 {
     private readonly IRepairOrderService _repairOrderService = repairOrderService;
+    private readonly IRepairOrderDeliveryService _repairOrderDeliveryService = repairOrderDeliveryService;
 
     /// <summary>
     /// Lista las órdenes del cliente autenticado.
@@ -73,7 +76,7 @@ public class OrderTrackingController(IRepairOrderService repairOrderService) : C
 [HttpGet("delivery")]
     public async Task<ActionResult<List<RepairOrderDeliveryListDto>>> GetOrdersForDelivery()
     {
-    var orders = await _repairOrderService.GetOrdersForDeliveryAsync();
+    var orders = await _repairOrderDeliveryService.GetOrdersForDeliveryAsync();
 
     return Ok(orders);
     }
@@ -97,10 +100,10 @@ public class OrderTrackingController(IRepairOrderService repairOrderService) : C
         });
     }
 
-    var result = await _repairOrderService.RegisterDeliveryAsync(
-        orderId,
-        request,
-        userId.Value);
+    var result = await _repairOrderDeliveryService.RegisterDeliveryAsync(
+    orderId,
+    request,
+    userId.Value);
 
     if (!result.Success)
     {
