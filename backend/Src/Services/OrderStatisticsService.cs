@@ -36,12 +36,14 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
         var startUtc = ConvertLocalDateTimeToUtc(localStart, timeZone);
         var endUtc = ConvertLocalDateTimeToUtc(localEnd, timeZone);
 
+        // Todos los indicadores utilizan la fecha de recepción de la orden.
         var orders = _context.RepairOrders
             .AsNoTracking()
             .Where(order =>
                 order.ReceivedAt >= startUtc &&
                 order.ReceivedAt < endUtc);
 
+        // 1. Cantidad de órdenes agrupadas por su estado actual.
         var ordersByStatus = await orders
             .GroupBy(order => order.Status)
             .Select(group => new
@@ -51,6 +53,7 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
             })
             .ToListAsync();
 
+        // 2. Cantidad de órdenes agrupadas por técnico responsable.
         var ordersByTechnician = await orders
             .GroupBy(order => new
             {
@@ -68,6 +71,60 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
             .OrderBy(statistic => statistic.TechnicianName)
             .ToListAsync();
 
+        // 3. Decisiones de presupuestos registradas en la bitácora.
+        // Se utiliza la transición desde Presupuestada para identificar
+        // la decisión del cliente, independientemente del estado actual.
+        var budgetDecisions = _context.OrderLogs
+            .AsNoTracking()
+            .Where(log =>
+                log.RepairOrder.ReceivedAt >= startUtc &&
+                log.RepairOrder.ReceivedAt < endUtc &&
+                log.PreviousStatus == OrderStatus.Budgeted);
+
+        var approvedBudgets = await budgetDecisions
+            .CountAsync(log => log.NewStatus == OrderStatus.InRepair);
+
+        var rejectedBudgets = await budgetDecisions
+            .CountAsync(log => log.NewStatus == OrderStatus.Rejected);
+
+        // 4. Órdenes entregadas en el período de recepción consultado.
+        // Se incluyen las rechazadas que posteriormente fueron entregadas.
+        var deliveredOrders = await orders
+            .Where(order =>
+                order.Status == OrderStatus.Delivered &&
+                order.DeliveredAt != null)
+            .Select(order => new
+            {
+                order.ReceivedAt,
+                order.DeliveredAt
+            })
+            .ToListAsync();
+
+        decimal? averageAttentionTimeDays = null;
+
+        if (deliveredOrders.Count > 0)
+        {
+            var averageDays = deliveredOrders.Average(order =>
+                (decimal)(order.DeliveredAt!.Value - order.ReceivedAt).Ticks /
+                TimeSpan.TicksPerDay);
+
+            averageAttentionTimeDays = Math.Round(
+                averageDays,
+                1,
+                MidpointRounding.AwayFromZero);
+        }
+
+        // 5. Monto facturado por órdenes entregadas con presupuesto aprobado.
+        // Las órdenes rechazadas entregadas no generan cobro.
+        var totalInvoiced = await orders
+            .Where(order =>
+                order.Status == OrderStatus.Delivered &&
+                order.DeliveredAt != null &&
+                order.Logs.Any(log =>
+                    log.PreviousStatus == OrderStatus.Budgeted &&
+                    log.NewStatus == OrderStatus.InRepair))
+            .SumAsync(order => order.TotalCost ?? 0m);
+
         return new OrderStatisticsDto
         {
             OrdersByStatus = ordersByStatus
@@ -81,9 +138,11 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
 
             OrdersByTechnician = ordersByTechnician,
 
-            // Pendiente de integración con ORD-003.
-            ApprovedBudgets = null,
-            RejectedBudgets = null
+            ApprovedBudgets = approvedBudgets,
+            RejectedBudgets = rejectedBudgets,
+
+            AverageAttentionTimeDays = averageAttentionTimeDays,
+            TotalInvoiced = totalInvoiced
         };
     }
 

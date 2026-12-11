@@ -4,8 +4,10 @@
 export interface OrderStatisticsDto {
     ordersByStatus: OrderStatusStatisticDto[];
     ordersByTechnician: TechnicianOrderStatisticDto[];
-    approvedBudgets: number | null;
-    rejectedBudgets: number | null;
+    approvedBudgets: number;
+    rejectedBudgets: number;
+    averageAttentionTimeDays: number | null;
+    totalInvoiced: number;
 }
 
 /**

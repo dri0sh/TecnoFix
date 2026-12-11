@@ -513,16 +513,69 @@ export function OrderStatistics() {
                                 </div>
                             )}
                         </section>
+                        
+                        <section className="orderStatisticsPage__resultSection">
+                            <h2 className="orderStatisticsPage__sectionTitle">
+                                Presupuestos aprobados y rechazados
+                            </h2>
 
-                        {/*
-                         * TODO(ADM-002): Incorporar presupuestos aprobados y
-                         * rechazados cuando ORD-003 registre las decisiones
-                         * de los clientes y permita consultar esos resultados.
-                         *
-                         * TODO(ADM-002): Incorporar tiempo promedio de atención
-                         * de órdenes entregadas y monto total facturado,
-                         * pendientes de una siguiente iteración.
-                         */}
+                            <div className="orderStatisticsPage__tableWrapper">
+                                <table className="orderStatisticsPage__table">
+                                    <thead>
+                                        <tr>
+                                            <th>Decisión</th>
+                                            <th>Cantidad</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <tr>
+                                            <td>Aprobados</td>
+                                            <td>{statistics.approvedBudgets}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Rechazados</td>
+                                            <td>{statistics.rejectedBudgets}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section className="orderStatisticsPage__resultSection">
+                            <h2 className="orderStatisticsPage__sectionTitle">
+                                Tiempo promedio de atención
+                            </h2>
+
+                            <p className="orderStatisticsPage__empty">
+                                {statistics.averageAttentionTimeDays !== null
+                                    ? `${statistics.averageAttentionTimeDays.toLocaleString(
+                                        "es-CL",
+                                        {
+                                            minimumFractionDigits: 1,
+                                            maximumFractionDigits: 1
+                                        }
+                                    )} días corridos`
+                                    : "No existen órdenes entregadas en el rango de fechas seleccionado"}
+                            </p>
+                        </section>
+
+                        <section className="orderStatisticsPage__resultSection">
+                            <h2 className="orderStatisticsPage__sectionTitle">
+                                Monto total facturado
+                            </h2>
+
+                            <p className="orderStatisticsPage__metricValue">
+                                {statistics.totalInvoiced.toLocaleString(
+                                    "es-CL",
+                                    {
+                                        style: "currency",
+                                        currency: "CLP",
+                                        maximumFractionDigits: 0
+                                    }
+                                )}
+                            </p>
+                        </section>
 
                         <button
                             type="button"

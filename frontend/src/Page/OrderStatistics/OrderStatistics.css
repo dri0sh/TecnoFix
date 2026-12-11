@@ -64,6 +64,11 @@
     font-weight: 800;
 }
 
+/* Separación para títulos que no utilizan tooltip. */
+.orderStatisticsPage__resultSection > .orderStatisticsPage__sectionTitle {
+    margin-bottom: 1.5rem;
+}
+
 .orderStatisticsPage__dateGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -396,4 +401,14 @@
 
 .orderStatisticsPage__calendarButton svg {
     display: block;
+}
+
+.orderStatisticsPage__metricValue {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    color: var(--text-color);
+    background: var(--soft-background-color);
+    border-radius: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
