@@ -14,6 +14,7 @@ import { OrderTracking } from "./Page/OrderTracking/OrderTracking";
 import { OrderStatus } from "./Page/OrderStatus/OrderStatus";
 import { HOME_ROUTE } from "./Utils/Menu";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
+import { OrderStatistics } from "./Page/OrderStatistics/OrderStatistics";
 import { Delivery } from "./Page/Delivery/Delivery";
 import { Loader } from "./Components/Loader";
 
@@ -132,7 +133,14 @@ function AppRoutes() {
                         </ProtectedRoute>
                     }
                 />
-
+                <Route
+                    path="/order-statistics"
+                    element={
+                        <ProtectedRoute allowedRoles={["administrador"]}>
+                            <OrderStatistics />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route
                     path="/delivery"
                     element={

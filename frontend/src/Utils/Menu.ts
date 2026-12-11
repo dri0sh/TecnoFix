@@ -51,19 +51,23 @@ export const MENU_OPTIONS: MenuOption[] = [
         roles: ["cliente"]
     },
     {
+        label: "Registrar entrega",
+        path: "/delivery",
+        description: "Registra la entrega de equipos al cliente.",
+        roles: ["administrador", "tecnico"]
+    },
+    {
+        label: "Estadísticas de órdenes",
+        path: "/order-statistics",
+        description: "Consulta las estadísticas de las órdenes de reparación.",
+        roles: ["administrador"]
+    },
+    {
         label: "Cambiar contraseña",
         path: "/change-password",
         description: "Actualiza la contraseña de tu cuenta.",
         roles: ["administrador", "tecnico", "cliente"]
     },
-
-    {
-    label: "Registrar entrega",
-    path: "/delivery",
-    description: "Registra la entrega de equipos al cliente.",
-    roles: ["administrador", "tecnico"]
-    }
-
 ];
 
 // Entrega las opciones que puede ver un rol

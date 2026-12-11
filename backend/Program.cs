@@ -29,6 +29,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
 builder.Services.AddScoped<IRepairOrderService, RepairOrderService>();
 builder.Services.AddScoped<IOrderBudgetService, OrderBudgetService>();
+builder.Services.AddScoped<IOrderStatisticsService, OrderStatisticsService>();
+builder.Services.AddScoped<IOrderStatisticsPdfService, OrderStatisticsPdfService>();
 builder.Services.AddScoped<IRepairOrderDeliveryService, RepairOrderDeliveryService>();
 builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
 builder.Services.AddScoped<IOrderReportService, OrderReportService>();

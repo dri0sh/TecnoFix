@@ -1,0 +1,414 @@
+/* Página de estadísticas de órdenes (ADM-002). */
+
+.orderStatisticsPage {
+    --primary-color: #3a35e0;
+    --primary-soft-color: #ecebff;
+    --text-color: #111111;
+    --muted-text-color: #6b6b78;
+    --border-color: #e3e3e8;
+    --background-color: #ffffff;
+    --soft-background-color: #f7f7fc;
+    --error-color: #f56558;
+    --success-color: #2e7d32;
+    --font-family: "Lato", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+
+    display: block;
+    min-height: calc(100vh - 5rem);
+    padding: 2.5rem;
+    background: var(--soft-background-color);
+}
+
+.orderStatisticsPage__content {
+    width: 100%;
+    max-width: 78rem;
+    margin: 0 auto;
+}
+
+.orderStatisticsPage__header {
+    margin-bottom: 2rem;
+}
+
+.orderStatisticsPage .formPage__title {
+    margin-bottom: 0.6rem;
+}
+
+.orderStatisticsPage .formPage__subtitle {
+    margin-bottom: 0;
+}
+
+/* Contenedor del período de consulta. */
+
+.orderStatisticsPage__filter,
+.orderStatisticsPage__resultSection {
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+
+.orderStatisticsPage__filter {
+    margin-bottom: 1.5rem;
+}
+
+.orderStatisticsPage__sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.orderStatisticsPage__sectionTitle {
+    margin: 0;
+    color: var(--text-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* Separación para títulos que no utilizan tooltip. */
+.orderStatisticsPage__resultSection > .orderStatisticsPage__sectionTitle {
+    margin-bottom: 1.5rem;
+}
+
+.orderStatisticsPage__dateGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.orderStatisticsPage__dateGrid .formPage__field {
+    margin-bottom: 1.5rem;
+}
+
+.orderStatisticsPage .formPage__input {
+    border-color: var(--border-color);
+}
+
+.orderStatisticsPage .formPage__input:focus {
+    border-color: var(--primary-color);
+}
+
+/* Validación de fechas. */
+
+.orderStatisticsPage .formPage__input--invalid {
+    border-color: var(--error-color);
+}
+
+.orderStatisticsPage .formPage__input--invalid:focus {
+    outline-color: var(--error-color);
+}
+
+.orderStatisticsPage .formPage__fieldError {
+    margin: 0.5rem 0 0;
+    color: var(--error-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.orderStatisticsPage .formPage__button {
+    width: auto;
+    min-width: 15rem;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+    letter-spacing: normal;
+}
+
+/* Resultados. */
+
+.orderStatisticsPage__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.orderStatisticsPage__resultSection {
+    min-width: 0;
+}
+
+.orderStatisticsPage__tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.orderStatisticsPage__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.orderStatisticsPage__table th,
+.orderStatisticsPage__table td {
+    padding: 0.95rem 0.85rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.orderStatisticsPage__table th {
+    color: var(--muted-text-color);
+    background: var(--soft-background-color);
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.orderStatisticsPage__table th:last-child,
+.orderStatisticsPage__table td:last-child {
+    width: 9rem;
+    text-align: center;
+}
+
+.orderStatisticsPage__table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.orderStatisticsPage__table tbody tr:hover {
+    background: var(--soft-background-color);
+}
+
+.orderStatisticsPage__empty {
+    margin: 0;
+    padding: 1.5rem;
+    color: var(--muted-text-color);
+    text-align: center;
+    border: 1px dashed var(--border-color);
+    border-radius: 12px;
+}
+
+/* Exportación PDF. */
+
+.orderStatisticsPage__exportButton {
+    align-self: center;
+    min-height: 3.2rem;
+    padding: 0 1.5rem;
+    color: #ffffff;
+    background: var(--primary-color);
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.orderStatisticsPage__exportButton:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.orderStatisticsPage__exportButton:disabled {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+.orderStatisticsPage__exportButton:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 3px;
+}
+
+/* Adaptación a pantallas pequeñas. */
+
+@media (max-width: 700px) {
+    .orderStatisticsPage {
+        padding: 1.25rem;
+    }
+
+    .orderStatisticsPage__filter,
+    .orderStatisticsPage__resultSection {
+        padding: 1.15rem;
+    }
+
+    .orderStatisticsPage__dateGrid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .orderStatisticsPage .formPage__button,
+    .orderStatisticsPage__exportButton {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orderStatisticsPage__exportButton {
+        transition: none;
+    }
+}
+
+/* Calendario de selección de fechas (react-datepicker). */
+
+.orderStatisticsPage .react-datepicker-wrapper {
+    display: block;
+    width: 100%;
+}
+
+.orderStatisticsPage .react-datepicker__input-container {
+    display: block;
+    width: 100%;
+}
+
+.orderStatisticsPage .react-datepicker {
+    overflow: hidden;
+    color: var(--text-color);
+    font-family: var(--font-family);
+    font-size: 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgb(17 17 17 / 10%);
+}
+
+.orderStatisticsPage .react-datepicker__header {
+    padding-top: 0.8rem;
+    background: var(--soft-background-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.orderStatisticsPage .react-datepicker__current-month {
+    margin-bottom: 0.7rem;
+    color: var(--text-color);
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.orderStatisticsPage .react-datepicker__day-names {
+    margin-bottom: 0.3rem;
+}
+
+.orderStatisticsPage .react-datepicker__day-name {
+    width: 2.1rem;
+    margin: 0.15rem;
+    color: var(--muted-text-color);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.orderStatisticsPage .react-datepicker__month {
+    margin: 0.5rem;
+}
+
+.orderStatisticsPage .react-datepicker__day {
+    width: 2.1rem;
+    height: 2.1rem;
+    line-height: 2.1rem;
+    margin: 0.15rem;
+    border-radius: 7px;
+    color: var(--text-color);
+    transition: background-color 0.15s ease;
+}
+
+.orderStatisticsPage .react-datepicker__day:hover {
+    background: var(--primary-soft-color);
+    border-radius: 7px;
+}
+
+.orderStatisticsPage .react-datepicker__day--selected,
+.orderStatisticsPage .react-datepicker__day--keyboard-selected {
+    color: #ffffff;
+    background: var(--primary-color);
+    border-radius: 7px;
+}
+
+.orderStatisticsPage .react-datepicker__day--selected:hover,
+.orderStatisticsPage .react-datepicker__day--keyboard-selected:hover {
+    color: #ffffff;
+    background: var(--primary-color);
+}
+
+.orderStatisticsPage .react-datepicker__day--outside-month {
+    color: #a5a5ad;
+}
+
+.orderStatisticsPage .react-datepicker__navigation {
+    top: 0.8rem;
+}
+
+.orderStatisticsPage .react-datepicker__navigation-icon::before {
+    border-color: var(--muted-text-color);
+}
+
+.orderStatisticsPage .react-datepicker__navigation:hover
+.react-datepicker__navigation-icon::before {
+    border-color: var(--primary-color);
+}
+
+.orderStatisticsPage .react-datepicker__day--today {
+    font-weight: 800;
+}
+
+.orderStatisticsPage .react-datepicker__day--disabled {
+    color: #bdbdc5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 400px) {
+    .orderStatisticsPage .react-datepicker__day,
+    .orderStatisticsPage .react-datepicker__day-name {
+        width: 1.85rem;
+        margin: 0.1rem;
+    }
+
+    .orderStatisticsPage .react-datepicker__day {
+        height: 1.85rem;
+        line-height: 1.85rem;
+    }
+}
+
+/* Campo de fecha e icono de calendario. */
+
+.orderStatisticsPage__datePickerControl {
+    position: relative;
+    width: 100%;
+}
+
+.orderStatisticsPage__datePickerControl .react-datepicker-wrapper {
+    display: block;
+    width: 100%;
+}
+
+.orderStatisticsPage__datePickerControl .react-datepicker__input-container {
+    width: 100%;
+}
+
+.orderStatisticsPage__datePickerControl .formPage__input {
+    width: 100%;
+    padding-right: 3rem;
+}
+
+.orderStatisticsPage__calendarButton {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--primary-color);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.orderStatisticsPage__calendarButton:hover {
+    background: var(--primary-soft-color);
+}
+
+.orderStatisticsPage__calendarButton:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.orderStatisticsPage__calendarButton svg {
+    display: block;
+}
+
+.orderStatisticsPage__metricValue {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    color: var(--text-color);
+    background: var(--soft-background-color);
+    border-radius: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
