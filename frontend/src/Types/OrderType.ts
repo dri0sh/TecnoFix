@@ -148,3 +148,11 @@ export interface RepairOrderDeliveryRequestDto {
 export interface RepairOrderDeliveryResponseDto {
     message: string;
 }
+
+
+// Respuesta al aprobar o rechazar el presupuesto (ORD-003)
+export interface BudgetDecisionResponseDto {
+    message: string;
+    status: string;
+    statusCode: OrderStatusCode;
+}
