@@ -190,7 +190,16 @@
   gap: 0.4rem;
 }
 
+.orderTracking__stepItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
 .orderTracking__step {
+  width: 100%;
   height: 0.4rem;
   background: var(--primary-soft-color);
   border-radius: 999px;
@@ -204,12 +213,23 @@
   background: var(--error-color);
 }
 
-.orderTracking__progressLabels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.4rem;
+/* Nombre del estado bajo cada barra */
+
+.orderTracking__stepLabel {
   font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
   color: var(--muted-text-color);
+  overflow-wrap: anywhere;
+}
+
+.orderTracking__stepLabel--current {
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.orderTracking__stepLabel--rejected {
+  color: var(--error-color);
 }
 
 /* Mensaje informativo del estado */
@@ -329,36 +349,6 @@
   color: var(--text-color);
 }
 
-/* Pestañas de la bitácora */
-
-.orderTracking__tabs {
-  display: inline-flex;
-  gap: 0.25rem;
-  margin-bottom: 1.1rem;
-}
-
-.orderTracking__tab {
-  padding: 0.4rem 0.9rem;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted-text-color);
-  background: none;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.orderTracking__tab--active {
-  color: var(--text-color);
-  background: #f1f1f6;
-}
-
-.orderTracking__tab:focus-visible {
-  outline: 3px solid var(--primary-color);
-  outline-offset: 2px;
-}
-
 /* Línea de tiempo */
 
 .orderTracking__timeline {
@@ -425,31 +415,25 @@
   font-size: 0.85rem;
 }
 
+/* Responsable de cada evento y su rol */
+
 .orderTracking__logResponsible {
-  margin: 0.25rem 0 0;
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
   color: var(--muted-text-color);
 }
 
-/* Listado */
-
-.orderTracking__logList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.orderTracking__logRow {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 0;
-  border-top: 1px solid var(--border-color);
-}
-
-.orderTracking__logRow .orderTracking__logDate {
-  flex-shrink: 0;
-  margin: 0;
+.orderTracking__roleBadge {
+  padding: 0.1rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--badge-text-color);
+  background: var(--badge-background);
+  border-radius: 999px;
 }
 
 /* Adaptación para pantallas pequeñas */
@@ -467,8 +451,7 @@
     grid-template-columns: 1fr;
   }
 
-  .orderTracking__logRow {
-    flex-direction: column;
-    gap: 0.3rem;
+  .orderTracking__stepLabel {
+    font-size: 0.62rem;
   }
 }
