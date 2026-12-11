@@ -357,18 +357,20 @@ async function HandleSelectOrder(order: RepairOrderDiagnosisListDto) {
                                     </div>
 
                                     
-<button
-    type="button"
-    className="diagnosisPage__selectButton"
-    onClick={() => HandleSelectOrder(order)}
-    disabled={isStarting || isSubmitting}
->
-    {startingOrderId === order.id
-        ? "Iniciando..."
-        : order.status === "Recibida"
-            ? "Iniciar diagnóstico"
-            : "Continuar diagnóstico"}
-</button>
+{selectedOrder?.id !== order.id && (
+    <button
+        type="button"
+        className="diagnosisPage__selectButton"
+        onClick={() => HandleSelectOrder(order)}
+        disabled={isStarting || isSubmitting}
+    >
+        {startingOrderId === order.id
+            ? "Iniciando..."
+            : order.status === "Recibida"
+                ? "Iniciar diagnóstico"
+                : "Continuar diagnóstico"}
+    </button>
+)}
 
 {selectedOrder?.id === order.id && (
     <section className="diagnosisPage__formSection">

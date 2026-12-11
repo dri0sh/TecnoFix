@@ -381,7 +381,7 @@ if (result.FieldErrors.Count > 0)
         PreviousStatus = previousStatus,
         NewStatus = OrderStatus.Budgeted,
         Comment = "Diagnóstico y presupuesto registrados. Total: " +
-                  totalCost.ToString("F2")
+                  totalCost.ToString("0")
     });
 
     await _context.SaveChangesAsync();
