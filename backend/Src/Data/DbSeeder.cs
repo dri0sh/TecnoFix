@@ -28,7 +28,7 @@ public static class DbSeeder
             await context.SaveChangesAsync();
         }
 
-        var adminEmail = "admin2@tecnofix.cl";
+        var adminEmail = "admin@tecnofix.cl";
 
         var exists = await context.Users.AnyAsync(user => user.Email == adminEmail);
 
@@ -38,7 +38,7 @@ public static class DbSeeder
 
             context.Users.Add(new User
             {
-                Name = "Admin2",
+                Name = "Admin",
                 Email = adminEmail,
                 Rut = "202117627",
                 PhoneNumber = "000000000",
