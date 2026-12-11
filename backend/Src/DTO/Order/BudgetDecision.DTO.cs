@@ -6,7 +6,8 @@ namespace TecnoFix.Src.DTO.Order;
 public class BudgetDecisionRequestDto
 {
     /// <summary>
-    /// True para aprobar y false para rechazar. Es nulo si el cliente no la envió.
+    /// True para aprobar y false para rechazar.
+    /// Es nulo si el cliente no envió la decisión.
     /// </summary>
     public bool? Approve { get; set; }
 }
@@ -26,12 +27,12 @@ public class BudgetDecisionResponseDto
     public string Message { get; set; } = string.Empty;
 
     /// <summary>
-    /// Nombre del nuevo estado para mostrar, por ejemplo «En reparación».
+    /// Nuevo estado en español, por ejemplo «En reparación».
     /// </summary>
     public string Status { get; set; } = string.Empty;
 
     /// <summary>
-    /// Código del nuevo estado, por ejemplo «InRepair».
+    /// Código del nuevo estado, por ejemplo InRepair.
     /// </summary>
     public string StatusCode { get; set; } = string.Empty;
 }

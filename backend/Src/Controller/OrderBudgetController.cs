@@ -9,6 +9,7 @@ namespace TecnoFix.Src.Controller;
 
 /// <summary>
 /// Controlador para aprobar o rechazar el presupuesto de una orden (ORD-003).
+/// Comparte el prefijo api/orders con los demás controladores de órdenes.
 /// </summary>
 /// <param name="repairOrderService">Servicio de órdenes inyectado.</param>
 [ApiController]
@@ -23,9 +24,7 @@ public class OrderBudgetController(IRepairOrderService repairOrderService) : Con
     /// <returns>200 si se registró, 400 si no se puede decidir, 404 si la orden no es del cliente.</returns>
     [Authorize(Roles = "Cliente")]
     [HttpPut("{orderId:int}/budget-decision")]
-    public async Task<IActionResult> DecideBudget(
-        int orderId,
-        [FromBody] BudgetDecisionRequestDto request)
+    public async Task<IActionResult> DecideBudget(int orderId, [FromBody] BudgetDecisionRequestDto request)
     {
         var userId = GetCurrentUserId();
 
@@ -51,12 +50,7 @@ public class OrderBudgetController(IRepairOrderService repairOrderService) : Con
             return BadRequest(new { message = result.Message });
         }
 
-        return Ok(new
-        {
-            message = result.Message,
-            status = result.Status,
-            statusCode = result.StatusCode
-        });
+        return Ok(new { message = result.Message, status = result.Status, statusCode = result.StatusCode });
     }
 
     /// <summary>

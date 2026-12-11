@@ -43,8 +43,5 @@ public interface IRepairOrderService
     /// <summary>
     /// Aprueba o rechaza el presupuesto de una orden del cliente indicado.
     /// </summary>
-    Task<BudgetDecisionResponseDto> DecideBudgetAsync(
-        int orderId,
-        bool approve,
-        int clientId);
+    Task<BudgetDecisionResponseDto> DecideBudgetAsync(int orderId, bool approve, int clientId);
 }
