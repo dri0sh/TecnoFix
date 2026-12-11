@@ -124,7 +124,7 @@ public class AuthService : IAuthService
             };
         }
 
-        var temporaryPassword = PasswordGenerator.GenerateRandomPassword();
+        var temporaryPassword = PasswordPolicy.GenerateRandomPassword();
 
         try
         {
@@ -312,7 +312,7 @@ public class AuthService : IAuthService
 
         // 3. Contraseña temporal: el generador cumple las reglas de cambiar contraseña
         //    (al menos 8 caracteres, una letra y un número)
-        var temporaryPassword = PasswordGenerator.GenerateRandomPassword();
+        var temporaryPassword = PasswordPolicy.GenerateRandomPassword();
 
         var technician = new User
         {
@@ -437,9 +437,7 @@ public class AuthService : IAuthService
             };
         }
 
-        if (request.NewPassword.Length < 8 ||
-            !request.NewPassword.Any(char.IsLetter) ||
-            !request.NewPassword.Any(char.IsDigit))
+        if (!PasswordPolicy.IsValid(request.NewPassword))
         {
             return new PasswordChangeResponseDto
             {
