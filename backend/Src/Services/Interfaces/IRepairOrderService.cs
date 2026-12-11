@@ -38,20 +38,7 @@ public interface IRepairOrderService
     /// </summary>
     Task<OrderTrackingDto?> GetOrderTrackingAsync(int orderId, int clientId);
 
-    // Métodos correspondientes a ORD-006.
-
-    /// <summary>
-    /// Obtiene las órdenes disponibles para registrar su entrega.
-    /// </summary>
-    Task<List<RepairOrderDeliveryListDto>> GetOrdersForDeliveryAsync();
-
-    /// <summary>
-    /// Registra la entrega de una orden de reparación.
-    /// </summary>
-    Task<RepairOrderDeliveryResponseDto> RegisterDeliveryAsync(
-        int orderId,
-        RepairOrderDeliveryRequestDto request,
-        int responsibleId);
+    // Los métodos de ORD-006 (entrega) están en IRepairOrderDeliveryService.
 
     // Método correspondiente a ORD-003.
 
