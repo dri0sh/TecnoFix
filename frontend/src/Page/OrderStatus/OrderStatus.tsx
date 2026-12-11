@@ -36,6 +36,9 @@ const STATUS_FILTERS = [
 // Largo máximo del comentario (el mismo del backend)
 const MAX_COMMENT_LENGTH = 500;
 
+// Mensaje de la ERS cuando el comentario está vacío
+const EMPTY_COMMENT_MESSAGE = "Debe ingresar un comentario del avance";
+
 const CONNECTION_ERROR_MESSAGE =
     "No se pudo conectar con el servidor. Intenta nuevamente.";
 
@@ -95,12 +98,6 @@ export function OrderStatus() {
         setCommentError(null);
     }
 
-    function GetEmptyCommentMessage(selectedAction: StatusAction): string {
-        return selectedAction === "progress"
-            ? "Debe ingresar un comentario del avance"
-            : "Debe ingresar un comentario";
-    }
-
     async function HandleSubmit(event: FormEvent<HTMLFormElement>, order: OrderStatusListItemDto) {
         event.preventDefault();
 
@@ -108,7 +105,7 @@ export function OrderStatus() {
         const cleanComment = comment.trim();
 
         if (cleanComment === "") {
-            setCommentError(GetEmptyCommentMessage(action));
+            setCommentError(EMPTY_COMMENT_MESSAGE);
             return;
         }
 

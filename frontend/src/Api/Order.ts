@@ -1,15 +1,19 @@
 import { ApiFetch } from "./Client";
 import type {
+    BudgetDecisionResponseDto,
+    OrderTrackingDto,
+    OrderTrackingListItemDto,
     RepairOrderCreateRequestDto,
     RepairOrderCreateResponseDto,
-    RepairOrderFormOptionsDto,
     RepairOrderDiagnosisListDto,
     RepairOrderDiagnosisRequestDto,
     RepairOrderDiagnosisResponseDto,
-    OrderTrackingDto,
-    OrderTrackingListItemDto,
+    RepairOrderFormOptionsDto,
     OrderStatusListItemDto,
-    OrderStatusResultDto
+    OrderStatusResultDto,
+    RepairOrderDeliveryListDto,
+    RepairOrderDeliveryRequestDto,
+    RepairOrderDeliveryResponseDto
 } from "../Types/OrderType";
 
 /**
@@ -30,7 +34,6 @@ export function RegisterRepairOrder(
         body: JSON.stringify(request)
     });
 }
-
 
 /**
  * Registra un nuevo tipo de equipo desde el formulario de registrar orden (ORD-001).
@@ -113,5 +116,41 @@ export function MarkOrderReadyForPickup(orderId: number, comment: string): Promi
     return ApiFetch<OrderStatusResultDto>(`/orders/status/${orderId}/ready-for-pickup`, {
         method: "PUT",
         body: JSON.stringify({ comment })
+    });
+}
+
+
+/**
+ * Obtiene las órdenes pendientes de entrega (ORD-006).
+ */
+export function GetOrdersForDelivery(): Promise<RepairOrderDeliveryListDto[]> {
+    return ApiFetch<RepairOrderDeliveryListDto[]>("/orders/delivery");
+}
+
+/**
+ * Registra la entrega de un equipo (ORD-006).
+ */
+export function RegisterOrderDelivery(
+    orderId: number,
+    request: RepairOrderDeliveryRequestDto
+): Promise<RepairOrderDeliveryResponseDto> {
+    return ApiFetch<RepairOrderDeliveryResponseDto>(`/orders/${orderId}/delivery`, {
+        method: "POST",
+        body: JSON.stringify(request)
+    });
+}
+
+
+
+/**
+ * Aprueba o rechaza el presupuesto de una orden del cliente autenticado (ORD-003).
+ *
+ * @param orderId Identificador de la orden.
+ * @param approve True para aprobar y false para rechazar.
+ */
+export function DecideBudget(orderId: number, approve: boolean): Promise<BudgetDecisionResponseDto> {
+    return ApiFetch<BudgetDecisionResponseDto>(`/orders/${orderId}/budget-decision`, {
+        method: "PUT",
+        body: JSON.stringify({ approve })
     });
 }

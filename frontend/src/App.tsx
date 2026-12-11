@@ -15,12 +15,14 @@ import { OrderStatus } from "./Page/OrderStatus/OrderStatus";
 import { HOME_ROUTE } from "./Utils/Menu";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
 import { OrderStatistics } from "./Page/OrderStatistics/OrderStatistics";
+import { Delivery } from "./Page/Delivery/Delivery";
+import { Loader } from "./Components/Loader";
 
 function AppRoutes() {
     const { isAuthenticated, isLoading } = useAuth();
 
     if (isLoading) {
-        return <div>Cargando aplicación...</div>;
+        return <Loader message="Cargando aplicación..." />;
     }
 
     return (
@@ -137,6 +139,14 @@ function AppRoutes() {
                         <ProtectedRoute allowedRoles={["administrador"]}>
                             <OrderStatistics />
                         </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/delivery"
+                    element={
+                <ProtectedRoute allowedRoles={["tecnico", "administrador"]}>
+                  <Delivery />
+                </ProtectedRoute>
                     }
                 />
             </Routes>

@@ -1,25 +1,22 @@
-using System.Net;
 using Microsoft.EntityFrameworkCore;
 using TecnoFix.Src.Data;
 using TecnoFix.Src.DTO.Order;
 using TecnoFix.Src.Model;
-using TecnoFix.Src.Pdf;
 using TecnoFix.Src.Services.Interfaces;
 
 namespace TecnoFix.Src.Services;
 
 /// <summary>
 /// Implementa la actualización del estado de las órdenes (ORD-004).
+/// Solo se encarga de los estados y la bitácora; el reporte y el correo están en sus propios servicios.
 /// </summary>
 /// <param name="context">Contexto de acceso a la base de datos.</param>
-/// <param name="repairOrderService">Servicio de órdenes; se reutiliza el seguimiento de ORD-005 para el PDF.</param>
-/// <param name="emailSender">Servicio para enviar el correo al cliente.</param>
-/// <param name="logger">Registra los errores al enviar el correo.</param>
+/// <param name="reportService">Servicio que genera el reporte PDF de la orden.</param>
+/// <param name="notificationService">Servicio que avisa al cliente por correo.</param>
 public class OrderStatusService(
     TecnoFixDbContext context,
-    IRepairOrderService repairOrderService,
-    IEmailSender emailSender,
-    ILogger<OrderStatusService> logger) : IOrderStatusService
+    IOrderReportService reportService,
+    IOrderNotificationService notificationService) : IOrderStatusService
 {
     // Texto para las órdenes que aún no tienen técnico responsable
     private const string UNASSIGNED_TECHNICIAN = "Sin asignar";
@@ -28,9 +25,8 @@ public class OrderStatusService(
     private const int MAX_COMMENT_LENGTH = 500;
 
     private readonly TecnoFixDbContext _context = context;
-    private readonly IRepairOrderService _repairOrderService = repairOrderService;
-    private readonly IEmailSender _emailSender = emailSender;
-    private readonly ILogger<OrderStatusService> _logger = logger;
+    private readonly IOrderReportService _reportService = reportService;
+    private readonly IOrderNotificationService _notificationService = notificationService;
 
     /// <inheritdoc />
     public async Task<List<OrderStatusListItemDto>> GetOrdersAsync()
@@ -106,7 +102,7 @@ public class OrderStatusService(
     {
         // 1. El comentario es obligatorio
         var cleanComment = comment?.Trim() ?? string.Empty;
-        var commentError = ValidateComment(cleanComment, "Debe ingresar un comentario");
+        var commentError = ValidateComment(cleanComment, "Debe ingresar un comentario del avance");
 
         if (commentError != null)
         {
@@ -146,7 +142,7 @@ public class OrderStatusService(
 
         // 4. Se avisa al cliente por correo con el reporte en PDF.
         // Si el correo falla, el cambio de estado se mantiene igual.
-        var emailSent = await SendReadyForPickupEmailAsync(order.Id);
+        var emailSent = await _notificationService.SendReadyForPickupAsync(order.Id);
 
         return new OrderStatusResultDto
         {
@@ -161,77 +157,8 @@ public class OrderStatusService(
     /// <inheritdoc />
     public async Task<byte[]?> GetOrderReportAsync(int orderId)
     {
-        var order = await _context.RepairOrders
-            .AsNoTracking()
-            .Where(order => order.Id == orderId)
-            .Select(order => new { order.Id, order.ClientId, ClientName = order.Client.Name })
-            .FirstOrDefaultAsync();
-
-        if (order == null)
-        {
-            return null;
-        }
-
-        // Se reutilizan los datos del seguimiento de ORD-005
-        var tracking = await _repairOrderService.GetOrderTrackingAsync(order.Id, order.ClientId);
-
-        if (tracking == null)
-        {
-            return null;
-        }
-
-        return new OrderReportDocument(tracking, order.ClientName).ToPdf();
-    }
-
-    // Envía al cliente el aviso de retiro con el reporte de la orden adjunto
-    private async Task<bool> SendReadyForPickupEmailAsync(int orderId)
-    {
-        try
-        {
-            var order = await _context.RepairOrders
-                .AsNoTracking()
-                .Where(order => order.Id == orderId)
-                .Select(order => new
-                {
-                    order.OrderNumber,
-                    order.BrandModel,
-                    ClientName = order.Client.Name,
-                    ClientEmail = order.Client.Email
-                })
-                .FirstAsync();
-
-            var pdf = await GetOrderReportAsync(orderId);
-
-            if (pdf == null)
-            {
-                return false;
-            }
-
-            var emailBody = $"""
-                <div style="font-family: Arial, sans-serif; font-size: 14px; color: #111111; max-width: 480px;">
-                    <h2 style="color: #3a35e0;">Tu equipo está listo para retiro</h2>
-                    <p>Hola, {WebUtility.HtmlEncode(order.ClientName)}:</p>
-                    <p>La reparación de tu equipo <strong>{WebUtility.HtmlEncode(order.BrandModel)}</strong>
-                    (orden N.º {order.OrderNumber}) está terminada y ya puedes retirarlo.</p>
-                    <p>Te adjuntamos el reporte de la orden con el presupuesto y el historial de la reparación.</p>
-                    <hr style="border: none; border-top: 1px solid #e3e3e8; margin: 20px 0;">
-                    <p style="font-size: 12px; color: #6b6b78;">Este es un correo automático, por favor no respondas.</p>
-                </div>
-                """;
-
-            await _emailSender.SendEmailAsync(
-                order.ClientEmail,
-                $"Tu equipo está listo para retiro - Orden N.º {order.OrderNumber}",
-                emailBody,
-                new EmailAttachment($"orden-{order.OrderNumber}.pdf", pdf, "application/pdf"));
-
-            return true;
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "No se pudo enviar el correo de la orden {OrderId}", orderId);
-            return false;
-        }
+        // El reporte lo arma OrderReportService; se usa en el endpoint y en el correo
+        return await _reportService.GetOrderReportAsync(orderId);
     }
 
     // Revisa el comentario; se usa en el avance y en el cambio a Lista para retiro

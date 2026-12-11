@@ -255,6 +255,16 @@ public class TecnoFixDbContext : DbContext
             entity.Property(order => order.TotalCost)
                 .HasColumnType("numeric(12,2)")
                 .HasPrecision(12, 2);
+                
+                // Datos de entrega del equipo (ORD-006).
+            entity.Property(order => order.DeliveredTo)
+                .HasMaxLength(150);
+
+            entity.Property(order => order.DeliveryObservations)
+                .HasMaxLength(500);
+
+            entity.Property(order => order.DeliveredAt)
+                .HasColumnType("timestamp with time zone");
         });
 
         // Configuración de la bitácora de las órdenes.
