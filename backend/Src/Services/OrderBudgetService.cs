@@ -1,14 +1,17 @@
 using Microsoft.EntityFrameworkCore;
+using TecnoFix.Src.Data;
 using TecnoFix.Src.DTO.Order;
 using TecnoFix.Src.Model;
+using TecnoFix.Src.Services.Interfaces;
 
 namespace TecnoFix.Src.Services;
 
 /// <summary>
-/// Aprobar o rechazar el presupuesto de una orden (ORD-003).
-/// Es parte de RepairOrderService, en un archivo aparte para no mezclarlo con las demás tarjetas.
+/// Servicio para aprobar o rechazar el presupuesto de una orden (ORD-003).
+/// Antes era parte de RepairOrderService; ahora es un servicio propio (cohesión).
 /// </summary>
-public partial class RepairOrderService
+/// <param name="context">Contexto de acceso a la base de datos.</param>
+public class OrderBudgetService(TecnoFixDbContext context) : IOrderBudgetService
 {
     // Mensaje exigido por la tarjeta ORD-003
     private const string BUDGET_NOT_AVAILABLE_MESSAGE = "El presupuesto no está disponible para su aprobación";
@@ -18,6 +21,8 @@ public partial class RepairOrderService
     // Comentarios que quedan en la bitácora
     private const string BUDGET_APPROVED_COMMENT = "El cliente aprobó el presupuesto.";
     private const string BUDGET_REJECTED_COMMENT = "El cliente rechazó el presupuesto. El equipo queda disponible para retiro sin reparar.";
+
+    private readonly TecnoFixDbContext _context = context;
 
     /// <inheritdoc />
     public async Task<BudgetDecisionResponseDto> DecideBudgetAsync(int orderId, bool approve, int clientId)

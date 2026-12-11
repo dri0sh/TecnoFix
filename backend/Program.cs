@@ -28,12 +28,14 @@ builder.Services.AddDbContext<TecnoFixDbContext>(
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
 builder.Services.AddScoped<IRepairOrderService, RepairOrderService>();
+builder.Services.AddScoped<IOrderBudgetService, OrderBudgetService>();
 builder.Services.AddScoped<IRepairOrderDeliveryService, RepairOrderDeliveryService>();
 builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
 builder.Services.AddScoped<IOrderReportService, OrderReportService>();
 builder.Services.AddScoped<IOrderNotificationService, OrderNotificationService>();
 // Servicio de gestión del catálogo de tipos de equipo (ADM-001)
 builder.Services.AddScoped<IEquipmentTypeService, EquipmentTypeService>();
+
 
 // Configuración para MVC
 builder.Services.AddControllers()
