@@ -18,8 +18,19 @@ public interface IEmailSender
     /// <param name="htmlBody">
     /// Cuerpo del correo electrónico en formato HTML.
     /// </param>
+    /// <param name="attachment">
+    /// Archivo adjunto opcional, por ejemplo un PDF.
+    /// </param>
     /// <returns>
     /// Una tarea que representa la operación de envío del correo.
     /// </returns>
-    Task SendEmailAsync(string recipient, string subject, string htmlBody);
+    Task SendEmailAsync(string recipient, string subject, string htmlBody, EmailAttachment? attachment = null);
 }
+
+/// <summary>
+/// Archivo que se adjunta a un correo.
+/// </summary>
+/// <param name="FileName">Nombre del archivo, por ejemplo orden-12.pdf.</param>
+/// <param name="Content">Contenido del archivo.</param>
+/// <param name="ContentType">Tipo del archivo, por ejemplo application/pdf.</param>
+public record EmailAttachment(string FileName, byte[] Content, string ContentType);

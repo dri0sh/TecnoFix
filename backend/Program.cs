@@ -7,8 +7,12 @@ using TecnoFix.Src.Data;
 using TecnoFix.Src.Services;
 using TecnoFix.Src.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Licencia gratuita de QuestPDF para generar los PDF
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Configuration.AddJsonFile(
     "appsettings.Local.json",
@@ -24,6 +28,9 @@ builder.Services.AddDbContext<TecnoFixDbContext>(
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailSender, SendGridEmailSender>();
 builder.Services.AddScoped<IRepairOrderService, RepairOrderService>();
+builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
+builder.Services.AddScoped<IOrderReportService, OrderReportService>();
+builder.Services.AddScoped<IOrderNotificationService, OrderNotificationService>();
 // Servicio de gestión del catálogo de tipos de equipo (ADM-001)
 builder.Services.AddScoped<IEquipmentTypeService, EquipmentTypeService>();
 

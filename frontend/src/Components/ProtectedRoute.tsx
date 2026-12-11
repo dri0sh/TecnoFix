@@ -1,7 +1,7 @@
-
 import { Navigate } from "react-router-dom";
 import { NormalizeRole } from "../Utils/Auth";
 import { useAuth } from "../Context/AuthContext";
+import { Loader } from "./Loader";
 
 interface ProtectedRouteProps {
     allowedRoles: string[];
@@ -18,7 +18,7 @@ export function ProtectedRoute({
 
     // Esperar a que el backend confirme el estado de la sesión.
     if (isLoading) {
-        return <div>Cargando sesión...</div>;
+        return <Loader message="Cargando sesión..." />;
     }
 
     // Permitir el acceso público cuando la ruta lo admite.

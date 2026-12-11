@@ -106,6 +106,50 @@ export interface OrderTrackingDto {
     logs: OrderTrackingLogDto[];
 }
 
+// Orden del listado de actualizar estado (ORD-004)
+export interface OrderStatusListItemDto {
+    id: number;
+    orderNumber: string;
+    clientName: string;
+    equipmentType: string;
+    brandModel: string;
+    reportedFault: string;
+    status: string;
+    responsibleTechnician: string;
+    canUpdate: boolean;
+}
+
+// Resultado de registrar un avance o pasar a Lista para retiro (ORD-004)
+export interface OrderStatusResultDto {
+    success: boolean;
+    message: string;
+    emailSent: boolean;
+    fieldErrors: Record<string, string>;
+}
+
+
+// Orden disponible para registrar una entrega (ORD-006)
+export interface RepairOrderDeliveryListDto {
+    id: number;
+    orderNumber: string;
+    clientName: string;
+    equipmentType: string;
+    brandModel: string;
+    status: string;
+}
+
+// Datos enviados para registrar la entrega de un equipo (ORD-006)
+export interface RepairOrderDeliveryRequestDto {
+    deliveredTo: string;
+    deliveryObservations: string | null;
+}
+
+// Respuesta al registrar la entrega (ORD-006)
+export interface RepairOrderDeliveryResponseDto {
+    message: string;
+}
+
+
 // Respuesta al aprobar o rechazar el presupuesto (ORD-003)
 export interface BudgetDecisionResponseDto {
     message: string;

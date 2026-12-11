@@ -62,6 +62,58 @@ public class OrderTrackingController(IRepairOrderService repairOrderService) : C
         return Ok(tracking);
     }
 
+    // --------------------------------------------------
+    // ORD-006: Entrega de equipos
+    // --------------------------------------------------
+
+    /// <summary>
+    /// Obtiene las órdenes disponibles para registrar su entrega.
+    /// </summary>
+[Authorize(Roles = "Tecnico,Administrador")]
+[HttpGet("delivery")]
+    public async Task<ActionResult<List<RepairOrderDeliveryListDto>>> GetOrdersForDelivery()
+    {
+    var orders = await _repairOrderService.GetOrdersForDeliveryAsync();
+
+    return Ok(orders);
+    }
+
+    /// <summary>
+    /// Registra la entrega de un equipo.
+    /// </summary>
+[Authorize(Roles = "Tecnico,Administrador")]
+[HttpPost("{orderId:int}/delivery")]
+    public async Task<IActionResult> RegisterDelivery(
+    int orderId,
+    [FromBody] RepairOrderDeliveryRequestDto request)
+    {
+    var userId = GetCurrentUserId();
+
+    if (userId is null)
+    {
+        return Unauthorized(new
+        {
+            message = "No se pudo identificar al usuario autenticado"
+        });
+    }
+
+    var result = await _repairOrderService.RegisterDeliveryAsync(
+        orderId,
+        request,
+        userId.Value);
+
+    if (!result.Success)
+    {
+        return BadRequest(new
+        {
+            message = result.Message,
+            fieldErrors = result.FieldErrors
+        });
+    }
+
+    return Ok(new { message = result.Message });
+    }
+
     /// <summary>
     /// Obtiene el id del usuario autenticado desde el token.
     /// </summary>
