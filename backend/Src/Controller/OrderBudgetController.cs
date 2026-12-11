@@ -11,12 +11,13 @@ namespace TecnoFix.Src.Controller;
 /// Controlador para aprobar o rechazar el presupuesto de una orden (ORD-003).
 /// Comparte el prefijo api/orders con los demás controladores de órdenes.
 /// </summary>
-/// <param name="repairOrderService">Servicio de órdenes inyectado.</param>
+/// <param name="orderBudgetService">Servicio de presupuestos inyectado.</param>
 [ApiController]
 [Route("api/orders")]
-public class OrderBudgetController(IRepairOrderService repairOrderService) : ControllerBase
+public class OrderBudgetController(IOrderBudgetService orderBudgetService) : ControllerBase
 {
-    private readonly IRepairOrderService _repairOrderService = repairOrderService;
+    // Depende solo del servicio de presupuestos, no de todo el servicio de órdenes (bajo acoplamiento)
+    private readonly IOrderBudgetService _orderBudgetService = orderBudgetService;
 
     /// <summary>
     /// Registra la decisión del cliente sobre el presupuesto de su orden.
@@ -38,7 +39,7 @@ public class OrderBudgetController(IRepairOrderService repairOrderService) : Con
             return BadRequest(new { message = "Debe indicar si aprueba o rechaza el presupuesto" });
         }
 
-        var result = await _repairOrderService.DecideBudgetAsync(orderId, request.Approve.Value, userId.Value);
+        var result = await _orderBudgetService.DecideBudgetAsync(orderId, request.Approve.Value, userId.Value);
 
         if (result.IsNotFound)
         {

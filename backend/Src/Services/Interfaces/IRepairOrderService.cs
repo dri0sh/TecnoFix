@@ -38,12 +38,6 @@ public interface IRepairOrderService
     /// </summary>
     Task<OrderTrackingDto?> GetOrderTrackingAsync(int orderId, int clientId);
 
-    // Los métodos de ORD-006 (entrega) están en IRepairOrderDeliveryService.
-
-    // Método correspondiente a ORD-003.
-
-    /// <summary>
-    /// Aprueba o rechaza el presupuesto de una orden del cliente indicado.
-    /// </summary>
-    Task<BudgetDecisionResponseDto> DecideBudgetAsync(int orderId, bool approve, int clientId);
+    // ORD-003 (aprobar o rechazar presupuesto) está en IOrderBudgetService.
+    // ORD-006 (entrega) está en IRepairOrderDeliveryService.
 }
