@@ -356,198 +356,189 @@ async function HandleSelectOrder(order: RepairOrderDiagnosisListDto) {
                                         </span>
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        className="diagnosisPage__selectButton"
-                                        onClick={() => HandleSelectOrder(order)}
-                                        disabled={isStarting || isSubmitting}
-                                    >
-                                        {startingOrderId === order.id
-                                            ? "Iniciando..."
-                                            : order.status === "Recibida"
-                                                ? "Iniciar diagnóstico"
-                                                : "Continuar diagnóstico"}
-                                    </button>
+                                    
+<button
+    type="button"
+    className="diagnosisPage__selectButton"
+    onClick={() => HandleSelectOrder(order)}
+    disabled={isStarting || isSubmitting}
+>
+    {startingOrderId === order.id
+        ? "Iniciando..."
+        : order.status === "Recibida"
+            ? "Iniciar diagnóstico"
+            : "Continuar diagnóstico"}
+</button>
+
+{selectedOrder?.id === order.id && (
+    <section className="diagnosisPage__formSection">
+        <h2 className="diagnosisPage__sectionTitle">
+            Registrar diagnóstico
+        </h2>
+
+        <p className="diagnosisPage__selectedOrder">
+            Orden #{selectedOrder.orderNumber} — {selectedOrder.brandModel}
+        </p>
+
+        <form
+            onSubmit={HandleSubmit}
+            className="formPage__form"
+            noValidate
+        >
+            <div className="formPage__field">
+                <label className="formPage__label" htmlFor="technicalDiagnosis">
+                    Diagnóstico técnico
+                </label>
+
+                <div className="formPage__control">
+                    <div className={InputClass("technicalDiagnosis")}>
+                        <textarea
+                            id="technicalDiagnosis"
+                            name="technicalDiagnosis"
+                            className="formPage__input diagnosisPage__textarea"
+                            value={technicalDiagnosis}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                setTechnicalDiagnosis(value);
+                                UpdateFieldError("technicalDiagnosis", value);
+                            }}
+                            placeholder="Describe el diagnóstico técnico del equipo."
+                            maxLength={2000}
+                            required
+                        />
+                    </div>
+
+                    <HelpTooltip
+                        label="Diagnóstico técnico"
+                        text="Describe la falla encontrada, su causa y el estado actual del equipo."
+                    />
+                </div>
+
+                {fieldErrors.technicalDiagnosis && (
+                    <p className="formPage__fieldError" role="alert">
+                        {fieldErrors.technicalDiagnosis}
+                    </p>
+                )}
+            </div>
+
+            <div className="formPage__field">
+                <label className="formPage__label" htmlFor="laborCost">
+                    Costo de mano de obra ($)
+                </label>
+
+                <div className="formPage__control">
+                    <div className={InputClass("laborCost")}>
+                        <input
+                            id="laborCost"
+                            name="laborCost"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            className="formPage__input"
+                            value={laborCost}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                setLaborCost(value);
+                                UpdateFieldError("laborCost", value);
+                            }}
+                            onWheel={(event) => event.currentTarget.blur()}
+                            placeholder="Ingresa el costo de mano de obra"
+                            required
+                        />
+                    </div>
+
+                    <HelpTooltip
+                        label="Costo de mano de obra"
+                        text="Ingresa el valor correspondiente al trabajo realizado por el técnico."
+                    />
+                </div>
+
+                {fieldErrors.laborCost && (
+                    <p className="formPage__fieldError" role="alert">
+                        {fieldErrors.laborCost}
+                    </p>
+                )}
+            </div>
+
+            <div className="formPage__field">
+                <label className="formPage__label" htmlFor="partsCost">
+                    Costo de repuestos ($)
+                </label>
+
+                <div className="formPage__control">
+                    <div className={InputClass("partsCost")}>
+                        <input
+                            id="partsCost"
+                            name="partsCost"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            className="formPage__input"
+                            value={partsCost}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                setPartsCost(value);
+                                UpdateFieldError("partsCost", value);
+                            }}
+                            onWheel={(event) => event.currentTarget.blur()}
+                            placeholder="Ingresa el costo de repuestos"
+                            required
+                        />
+                    </div>
+
+                    <HelpTooltip
+                        label="Costo de repuestos"
+                        text="Ingresa el costo total de los repuestos. Si no se necesitan repuestos, ingresa 0."
+                    />
+                </div>
+
+                {fieldErrors.partsCost && (
+                    <p className="formPage__fieldError" role="alert">
+                        {fieldErrors.partsCost}
+                    </p>
+                )}
+            </div>
+
+            <div className="diagnosisPage__total">
+                <span>Total del presupuesto</span>
+                <strong>
+                    {totalCost === null
+                        ? "—"
+                        : `$${totalCost.toLocaleString("es-CL", {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0
+                        })}`}
+                </strong>
+            </div>
+
+            <button
+                type="submit"
+                className="formPage__button"
+                disabled={isSubmitting}
+            >
+                {isSubmitting
+                    ? "Guardando..."
+                    : "Registrar diagnóstico y presupuesto"}
+            </button>
+
+            <button
+                type="button"
+                className="diagnosisPage__cancelButton"
+                onClick={ResetForm}
+                disabled={isSubmitting}
+            >
+                Cancelar
+            </button>
+        </form>
+    </section>
+)}
+
+                                   
                                 </article>
                             ))}
                         </div>
                     )}
                 </section>
-
-                {selectedOrder && (
-                    <section className="diagnosisPage__formSection">
-                        <h2 className="diagnosisPage__sectionTitle">
-                            Registrar diagnóstico
-                        </h2>
-
-                        <p className="diagnosisPage__selectedOrder">
-                            Orden #{selectedOrder.orderNumber} —{" "}
-                            {selectedOrder.brandModel}
-                        </p>
-
-                        <form
-                            onSubmit={HandleSubmit}
-                            className="formPage__form"
-                            noValidate
-                        >
-                            
-                        <div className="formPage__field">
-                            <label
-                                className="formPage__label"
-                                htmlFor="technicalDiagnosis"
-                            >
-                                Diagnóstico técnico
-                            </label>
-
-                            <div className="formPage__control">
-                                <div className={InputClass("technicalDiagnosis")}>
-                                    <textarea
-                                        id="technicalDiagnosis"
-                                        name="technicalDiagnosis"
-                                        className="formPage__input diagnosisPage__textarea"
-                                        value={technicalDiagnosis}
-                                        onChange={(event) => {
-                                            const value = event.target.value;
-                                            setTechnicalDiagnosis(value);
-                                            UpdateFieldError("technicalDiagnosis", value);
-                                        }}
-                                        placeholder="Describe el diagnóstico técnico del equipo."
-                                        maxLength={2000}
-                                        required
-                                    />
-                                </div>
-
-                                <HelpTooltip
-                                    label="Diagnóstico técnico"
-                                    text="Describe la falla encontrada, su causa y el estado actual del equipo."
-                                />
-                            </div>
-
-                            {fieldErrors.technicalDiagnosis && (
-                                <p className="formPage__fieldError" role="alert">
-                                    {fieldErrors.technicalDiagnosis}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="formPage__field">
-                            <label
-                                className="formPage__label"
-                                htmlFor="laborCost"
-                            >
-                                Costo de mano de obra ($)
-                            </label>
-
-                            <div className="formPage__control">
-                                <div className={InputClass("laborCost")}>
-                                    <input
-                                        id="laborCost"
-                                        name="laborCost"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        className="formPage__input"
-                                        value={laborCost}
-                                        onChange={(event) => {
-                                            const value = event.target.value;
-                                            setLaborCost(value);
-                                            UpdateFieldError("laborCost", value);
-                                        }}
-                                        onWheel={(event) => event.currentTarget.blur()}
-                                        placeholder="Ingresa el costo de mano de obra"
-                                        required
-                                    />
-                                </div>
-
-                                <HelpTooltip
-                                    label="Costo de mano de obra"
-                                    text="Ingresa el valor correspondiente al trabajo realizado por el técnico."
-                                />
-                            </div>
-
-                            {fieldErrors.laborCost && (
-                                <p className="formPage__fieldError" role="alert">
-                                    {fieldErrors.laborCost}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="formPage__field">
-                            <label
-                                className="formPage__label"
-                                htmlFor="partsCost"
-                            >
-                                Costo de repuestos ($)
-                            </label>
-
-                            <div className="formPage__control">
-                                <div className={InputClass("partsCost")}>
-                                    <input
-                                        id="partsCost"
-                                        name="partsCost"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        className="formPage__input"
-                                        value={partsCost}
-                                        onChange={(event) => {
-                                            const value = event.target.value;
-                                            setPartsCost(value);
-                                            UpdateFieldError("partsCost", value);
-                                        }}
-                                        onWheel={(event) => event.currentTarget.blur()}
-                                        placeholder="Ingresa el costo de repuestos"
-                                        required
-                                    />
-                                </div>
-
-                                <HelpTooltip
-                                    label="Costo de repuestos"
-                                    text="Ingresa el costo total de los repuestos. Si no se necesitan repuestos, ingresa 0."
-                                />
-                            </div>
-
-                            {fieldErrors.partsCost && (
-                                <p className="formPage__fieldError" role="alert">
-                                    {fieldErrors.partsCost}
-                                </p>
-                            )}
-                        </div>
-
-
-                            <div className="diagnosisPage__total">
-                                <span>Total del presupuesto</span>
-                                <strong>
-                                    {totalCost === null
-                                        ? "—"
-                                        : `$${totalCost.toLocaleString("es-CL", {
-                                            minimumFractionDigits: 0,
-                                            maximumFractionDigits: 2
-                                        })}`}
-                                </strong>
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="formPage__button"
-                                disabled={isSubmitting}
-                            >
-                                {isSubmitting
-                                    ? "Guardando..."
-                                    : "Registrar diagnóstico y presupuesto"}
-                            </button>
-
-                            <button
-                                type="button"
-                                className="diagnosisPage__cancelButton"
-                                onClick={ResetForm}
-                                disabled={isSubmitting}
-                            >
-                                Cancelar
-                            </button>
-                        </form>
-                    </section>
-                )}
             </main>
         </div>
     );
