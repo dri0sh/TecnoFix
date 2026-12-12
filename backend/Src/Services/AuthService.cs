@@ -124,18 +124,18 @@ public class AuthService : IAuthService
             };
         }
 
-        var temporaryPassword = PasswordGenerator.GenerateRandomPassword();
+        var temporaryPassword = PasswordPolicy.GenerateRandomPassword();
 
         try
         {
             var emailBody = $"""
-                <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333; max-width: 480px;">
-                    <h2 style="color: #1d4ed8;">Bienvenido a TecnoFix, {request.Name}</h2>
+                <div style="font-family: Arial, sans-serif; font-size: 14px; color: #111111; max-width: 480px;">
+                    <h2 style="color: #3a35e0;">Bienvenido a TecnoFix, {request.Name}</h2>
                     <p>Tu cuenta fue creada exitosamente. Esta es tu contraseña temporal:</p>
                     <p style="font-size: 18px; font-weight: bold; letter-spacing: 1px;">{temporaryPassword}</p>
                     <p>Te recomendamos cambiarla después de tu primer inicio de sesión.</p>
-                    <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
-                    <p style="font-size: 12px; color: #888;">Este es un correo automático, por favor no respondas.</p>
+                    <hr style="border: none; border-top: 1px solid #e3e3e8; margin: 20px 0;">
+                    <p style="font-size: 12px; color: #6b6b78;">Este es un correo automático, por favor no respondas.</p>
                 </div>
                 """;
 
@@ -312,7 +312,7 @@ public class AuthService : IAuthService
 
         // 3. Contraseña temporal: el generador cumple las reglas de cambiar contraseña
         //    (al menos 8 caracteres, una letra y un número)
-        var temporaryPassword = PasswordGenerator.GenerateRandomPassword();
+        var temporaryPassword = PasswordPolicy.GenerateRandomPassword();
 
         var technician = new User
         {
@@ -336,13 +336,13 @@ public class AuthService : IAuthService
 
             // Mismo formato del correo de registrar cliente (hallazgo C6)
             var emailBody = $"""
-                <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333; max-width: 480px;">
-                    <h2 style="color: #1d4ed8;">Bienvenido a TecnoFix, {technician.Name}</h2>
+                <div style="font-family: Arial, sans-serif; font-size: 14px; color: #111111; max-width: 480px;">
+                    <h2 style="color: #3a35e0;">Bienvenido a TecnoFix, {technician.Name}</h2>
                     <p>Tu cuenta fue creada exitosamente. Esta es tu contraseña temporal:</p>
                     <p style="font-size: 18px; font-weight: bold; letter-spacing: 1px;">{temporaryPassword}</p>
                     <p>Te recomendamos cambiarla después de tu primer inicio de sesión.</p>
-                    <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
-                    <p style="font-size: 12px; color: #888;">Este es un correo automático, por favor no respondas.</p>
+                    <hr style="border: none; border-top: 1px solid #e3e3e8; margin: 20px 0;">
+                    <p style="font-size: 12px; color: #6b6b78;">Este es un correo automático, por favor no respondas.</p>
                 </div>
                 """;
 
@@ -437,9 +437,7 @@ public class AuthService : IAuthService
             };
         }
 
-        if (request.NewPassword.Length < 8 ||
-            !request.NewPassword.Any(char.IsLetter) ||
-            !request.NewPassword.Any(char.IsDigit))
+        if (!PasswordPolicy.IsValid(request.NewPassword))
         {
             return new PasswordChangeResponseDto
             {

@@ -5,6 +5,7 @@ using TecnoFix.Src.DTO.Order;
 using TecnoFix.Src.Model;
 using TecnoFix.Src.Services.Interfaces;
 using TecnoFix.Src.Utils;
+using System.Globalization;
 
 namespace TecnoFix.Src.Services;
 
@@ -380,8 +381,8 @@ if (result.FieldErrors.Count > 0)
         ResponsibleId = technicianId,
         PreviousStatus = previousStatus,
         NewStatus = OrderStatus.Budgeted,
-        Comment = "Diagnóstico y presupuesto registrados. Total: " +
-                  totalCost.ToString("F2")
+        Comment = "Diagnóstico y presupuesto registrados. Total: $" +
+                  totalCost.ToString("N0", new CultureInfo("es-CL"))
     });
 
     await _context.SaveChangesAsync();

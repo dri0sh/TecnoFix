@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { LuCheck, LuClock, LuHistory, LuInfo, LuLaptop, LuReceipt } from "react-icons/lu";
 import { GetClientOrders, GetOrderTracking } from "../../Api/Order";
+import { BudgetDecision } from "../../Components/BudgetDecision";
 import type {
     OrderStatusCode,
     OrderTrackingDto,
@@ -23,6 +24,17 @@ const STATUS_STEPS: OrderStatusCode[] = [
     "ReadyForPickup",
     "Delivered"
 ];
+
+// Nombre de cada estado que se muestra bajo su barra (nombres de la ERS)
+const STEP_LABELS: Record<OrderStatusCode, string> = {
+    Received: "Recibida",
+    InDiagnosis: "En diagnóstico",
+    Budgeted: "Presupuestada",
+    InRepair: "En reparación",
+    ReadyForPickup: "Lista para retiro",
+    Delivered: "Entregada",
+    Rejected: "Rechazada"
+};
 
 // Una orden rechazada queda detenida en el paso de «Presupuestada»
 const REJECTED_STEP_INDEX = STATUS_STEPS.indexOf("Budgeted");
@@ -58,9 +70,6 @@ const STATUS_MESSAGES: Record<OrderStatusCode, { title: string; description: str
         description: "Tu equipo está disponible para retiro sin reparar."
     }
 };
-
-// Vista de la bitácora: línea de tiempo o listado
-type LogView = "timeline" | "list";
 
 /** Número de orden con el formato visible, por ejemplo #000125. */
 function FormatOrderNumber(orderNumber: number): string {
@@ -127,38 +136,15 @@ function LogTimeline({ logs }: { logs: OrderTrackingLogDto[] }) {
                     <p className="orderTracking__logStatus">{log.status}</p>
                     <p className="orderTracking__logDate">{FormatDateTime(log.createdAt)}</p>
                     <p className="orderTracking__logComment">{log.comment}</p>
-                    <p className="orderTracking__logResponsible">Responsable: {log.responsibleName}
+                    <p className="orderTracking__logResponsible">
+                        Responsable: {log.responsibleName}
                         {log.responsibleRole && (
                             <span className="orderTracking__logRole">{GetRoleDisplayName(log.responsibleRole)}</span>
                         )}
                     </p>
-                
                 </li>
             ))}
         </ol>
-    );
-}
-
-/** Bitácora en listado: una fila por evento. */
-function LogList({ logs }: { logs: OrderTrackingLogDto[] }) {
-    return (
-        <ul className="orderTracking__logList">
-            {logs.map((log, index) => (
-                <li key={`${log.createdAt}-${index}`} className="orderTracking__logRow">
-                    <div>
-                        <p className="orderTracking__logStatus">{log.status}</p>
-                        <p className="orderTracking__logComment">{log.comment}</p>
-                                               <p className="orderTracking__logResponsible">
-                            Responsable: {log.responsibleName}
-                            {log.responsibleRole && (
-                                <span className="orderTracking__logRole">{GetRoleDisplayName(log.responsibleRole)}</span>
-                            )}
-                        </p>                     
-                    </div>
-                    <p className="orderTracking__logDate">{FormatDateTime(log.createdAt)}</p>
-                </li>
-            ))}
-        </ul>
     );
 }
 
@@ -166,12 +152,12 @@ function LogList({ logs }: { logs: OrderTrackingLogDto[] }) {
  * Vista para que el cliente consulte el seguimiento de sus órdenes (ORD-005).
  * Muestra el estado actual, los datos del equipo, el presupuesto (si existe)
  * y la bitácora de estados. El backend entrega solo las órdenes del cliente autenticado.
+ * Dentro del presupuesto se usa el componente BudgetDecision para aprobarlo o rechazarlo (ORD-003).
  */
 export function OrderTracking() {
     const [orders, setOrders] = useState<OrderTrackingListItemDto[]>([]);
     const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
     const [tracking, setTracking] = useState<OrderTrackingDto | null>(null);
-    const [logView, setLogView] = useState<LogView>("timeline");
     const [isLoadingOrders, setIsLoadingOrders] = useState(true);
     const [isLoadingTracking, setIsLoadingTracking] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -223,6 +209,17 @@ export function OrderTracking() {
             isCancelled = true;
         };
     }, [selectedOrderId]);
+
+    /** Vuelve a cargar la orden seleccionada, por ejemplo después de decidir el presupuesto (ORD-003). */
+    async function ReloadTracking() {
+        if (selectedOrderId === null) return;
+
+        try {
+            setTracking(await GetOrderTracking(selectedOrderId));
+        } catch (error: unknown) {
+            setErrorMessage(GetErrorMessage(error));
+        }
+    }
 
     const statusMessage = tracking ? STATUS_MESSAGES[tracking.statusCode] : null;
     const filledSteps = tracking ? GetFilledSteps(tracking.statusCode) : 0;
@@ -312,24 +309,36 @@ export function OrderTracking() {
                                 aria-valuenow={filledSteps}
                                 aria-label={`Estado de la reparación: ${tracking.status}`}
                             >
-                                {STATUS_STEPS.map((step, index) => (
-                                    <span
-                                        key={step}
-                                        className={
-                                            "orderTracking__step" +
-                                            (index < filledSteps
-                                                ? isRejected
-                                                    ? " orderTracking__step--rejected"
-                                                    : " orderTracking__step--done"
-                                                : "")
-                                        }
-                                    />
-                                ))}
-                            </div>
+                                {STATUS_STEPS.map((step, index) => {
+                                    const isFilled = index < filledSteps;
+                                    const isCurrent = index === filledSteps - 1;
 
-                            <div className="orderTracking__progressLabels">
-                                <span>Recibida</span>
-                                <span>Entregada</span>
+                                    return (
+                                        <div key={step} className="orderTracking__stepItem">
+                                            <span
+                                                className={
+                                                    "orderTracking__step" +
+                                                    (isFilled
+                                                        ? isRejected
+                                                            ? " orderTracking__step--rejected"
+                                                            : " orderTracking__step--done"
+                                                        : "")
+                                                }
+                                            />
+
+                                            {/* Nombre del estado bajo su barra (sugerencia del profesor) */}
+                                            <span
+                                                className={
+                                                    "orderTracking__stepLabel" +
+                                                    (isCurrent ? " orderTracking__stepLabel--current" : "") +
+                                                    (isCurrent && isRejected ? " orderTracking__stepLabel--rejected" : "")
+                                                }
+                                            >
+                                                {isCurrent && isRejected ? STEP_LABELS.Rejected : STEP_LABELS[step]}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
                             </div>
 
                             <div
@@ -384,29 +393,39 @@ export function OrderTracking() {
                             </h2>
 
                             {tracking.budget ? (
-                                <dl className="orderTracking__budget">
-                                    {tracking.budget.technicalDiagnosis && (
-                                        <div className="orderTracking__budgetWide">
-                                            <dt>Diagnóstico técnico</dt>
-                                            <dd>{tracking.budget.technicalDiagnosis}</dd>
+                                <>
+                                    <dl className="orderTracking__budget">
+                                        {tracking.budget.technicalDiagnosis && (
+                                            <div className="orderTracking__budgetWide">
+                                                <dt>Diagnóstico técnico</dt>
+                                                <dd>{tracking.budget.technicalDiagnosis}</dd>
+                                            </div>
+                                        )}
+
+                                        <div className="orderTracking__budgetRow">
+                                            <dt>Mano de obra</dt>
+                                            <dd>{FormatCurrency(tracking.budget.laborCost)}</dd>
                                         </div>
-                                    )}
 
-                                    <div className="orderTracking__budgetRow">
-                                        <dt>Mano de obra</dt>
-                                        <dd>{FormatCurrency(tracking.budget.laborCost)}</dd>
-                                    </div>
+                                        <div className="orderTracking__budgetRow">
+                                            <dt>Repuestos</dt>
+                                            <dd>{FormatCurrency(tracking.budget.partsCost)}</dd>
+                                        </div>
 
-                                    <div className="orderTracking__budgetRow">
-                                        <dt>Repuestos</dt>
-                                        <dd>{FormatCurrency(tracking.budget.partsCost)}</dd>
-                                    </div>
+                                        <div className="orderTracking__budgetRow orderTracking__budgetRow--total">
+                                            <dt>Total del presupuesto</dt>
+                                            <dd>{FormatCurrency(tracking.budget.totalCost)}</dd>
+                                        </div>
+                                    </dl>
 
-                                    <div className="orderTracking__budgetRow orderTracking__budgetRow--total">
-                                        <dt>Total</dt>
-                                        <dd>{FormatCurrency(tracking.budget.totalCost)}</dd>
-                                    </div>
-                                </dl>
+                                    {/* ORD-003: aprobar o rechazar el presupuesto */}
+                                    <BudgetDecision
+                                        key={tracking.id}
+                                        orderId={tracking.id}
+                                        statusCode={tracking.statusCode}
+                                        onFinished={ReloadTracking}
+                                    />
+                                </>
                             ) : (
                                 <div className="orderTracking__placeholder">
                                     <LuClock size={ICON_SIZE} aria-hidden="true" />
@@ -422,37 +441,7 @@ export function OrderTracking() {
                                 Bitácora de estados
                             </h2>
 
-                            <div className="orderTracking__tabs" role="tablist">
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={logView === "timeline"}
-                                    className={
-                                        "orderTracking__tab" +
-                                        (logView === "timeline" ? " orderTracking__tab--active" : "")
-                                    }
-                                    onClick={() => setLogView("timeline")}
-                                >
-                                    Línea de tiempo
-                                </button>
-
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={logView === "list"}
-                                    className={
-                                        "orderTracking__tab" +
-                                        (logView === "list" ? " orderTracking__tab--active" : "")
-                                    }
-                                    onClick={() => setLogView("list")}
-                                >
-                                    Listado
-                                </button>
-                            </div>
-
-                            {logView === "timeline"
-                                ? <LogTimeline logs={tracking.logs} />
-                                : <LogList logs={tracking.logs} />}
+                            <LogTimeline logs={tracking.logs} />
                         </section>
                     </>
                 )}

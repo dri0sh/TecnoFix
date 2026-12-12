@@ -1,4 +1,3 @@
-
 using TecnoFix.Src.DTO.Order;
 
 namespace TecnoFix.Src.Services.Interfaces;
@@ -23,10 +22,10 @@ public interface IRepairOrderService
         int technicianId);
 
     Task<RepairOrderDiagnosisResponseDto> RegisterDiagnosisAndBudgetAsync(
-    RepairOrderDiagnosisRequestDto request,
-    int technicianId);
+        RepairOrderDiagnosisRequestDto request,
+        int technicianId);
 
-      // Métodos correspondientes a ORD-005.
+    // Métodos correspondientes a ORD-005.
 
     /// <summary>
     /// Lista las órdenes del cliente indicado, de la más reciente a la más antigua.
@@ -39,4 +38,6 @@ public interface IRepairOrderService
     /// </summary>
     Task<OrderTrackingDto?> GetOrderTrackingAsync(int orderId, int clientId);
 
+    // ORD-003 (aprobar o rechazar presupuesto) está en IOrderBudgetService.
+    // ORD-006 (entrega) está en IRepairOrderDeliveryService.
 }

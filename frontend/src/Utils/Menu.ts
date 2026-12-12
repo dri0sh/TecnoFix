@@ -39,17 +39,35 @@ export const MENU_OPTIONS: MenuOption[] = [
         roles: ["tecnico"]
     },
     {
+        label: "Actualizar estado",
+        path: "/order-status",
+        description: "Registra avances de las órdenes en reparación y pásalas a Lista para retiro.",
+        roles: ["tecnico"]
+    },
+    {
         label: "Seguimiento de órdenes",
         path: "/order-tracking",
         description: "Consulta el estado y el historial de tus órdenes de reparación.",
         roles: ["cliente"]
     },
     {
+        label: "Registrar entrega",
+        path: "/delivery",
+        description: "Registra la entrega de equipos al cliente.",
+        roles: ["administrador", "tecnico"]
+    },
+    {
+        label: "Estadísticas de órdenes",
+        path: "/order-statistics",
+        description: "Consulta las estadísticas de las órdenes de reparación.",
+        roles: ["administrador"]
+    },
+    {
         label: "Cambiar contraseña",
         path: "/change-password",
         description: "Actualiza la contraseña de tu cuenta.",
         roles: ["administrador", "tecnico", "cliente"]
-    }
+    },
 ];
 
 // Entrega las opciones que puede ver un rol

@@ -60,14 +60,12 @@ public class TecnoFixDbContext : DbContext
         // Configuración de la entidad Role.
         modelBuilder.Entity<Role>(entity =>
         {
-            // Se mantiene el nombre de la tabla existente en la base de datos.
             entity.ToTable("Roles");
 
             entity.HasKey(role => role.Id);
 
-            // Name corresponde a la columna Nombre en la base de datos.
             entity.Property(role => role.Name)
-                .HasColumnName("Nombre")
+                .HasColumnName("Name")
                 .HasMaxLength(30)
                 .IsRequired();
         });
@@ -75,20 +73,17 @@ public class TecnoFixDbContext : DbContext
         // Configuración de la entidad User.
         modelBuilder.Entity<User>(entity =>
         {
-            // Se mantiene el nombre de la tabla existente en la base de datos.
-            entity.ToTable("Usuarios");
+            entity.ToTable("Users");
 
             entity.HasKey(user => user.Id);
 
-            // Name corresponde a la columna Nombre en la base de datos.
             entity.Property(user => user.Name)
-                .HasColumnName("Nombre")
+                .HasColumnName("Name")
                 .HasMaxLength(150)
                 .IsRequired();
 
-            // Email corresponde a la columna Correo en la base de datos.
             entity.Property(user => user.Email)
-                .HasColumnName("Correo")
+                .HasColumnName("Email")
                 .HasMaxLength(256)
                 .IsRequired();
 
@@ -100,18 +95,18 @@ public class TecnoFixDbContext : DbContext
 
             // Teléfono opcional: solo lo ingresa el cliente (USU-002).
             entity.Property(user => user.PhoneNumber)
-                .HasColumnName("Telefono");
+                .HasColumnName("PhoneNumber");
 
             // Especialidad del técnico (USU-003).
             entity.Property(user => user.Specialty)
-                .HasColumnName("Especialidad")
+                .HasColumnName("Specialty")
                 .HasMaxLength(60);
 
             // El usuario queda habilitado por defecto (USU-003).
             // HasDefaultValue(true): los usuarios que ya existen también quedan habilitados.
             // HasSentinel(true): evita que EF ignore un "false" explícito al insertar.
             entity.Property(user => user.IsEnabled)
-                .HasColumnName("Habilitado")
+                .HasColumnName("IsEnabled")
                 .HasDefaultValue(true)
                 .HasSentinel(true);
 
@@ -120,9 +115,8 @@ public class TecnoFixDbContext : DbContext
                 .HasColumnName("PasswordHash")
                 .IsRequired();
 
-            // RoleId corresponde a la columna IdRol en la base de datos.
             entity.Property(user => user.RoleId)
-                .HasColumnName("IdRol")
+                .HasColumnName("RoleId")
                 .IsRequired();
 
             // Índices únicos para correo electrónico y RUT.
@@ -215,7 +209,7 @@ public class TecnoFixDbContext : DbContext
             entity.Property(order => order.ReceivedAt)
                 .IsRequired();
 
-            // Hay dos llaves foráneas hacia Usuarios (el cliente y quien registró),
+            // Hay dos llaves foráneas hacia Users (el cliente y quien registró),
             // por eso se declaran explícitamente. Restrict impide borrar un usuario con órdenes.
             entity.HasOne(order => order.Client)
                 .WithMany()
@@ -255,6 +249,16 @@ public class TecnoFixDbContext : DbContext
             entity.Property(order => order.TotalCost)
                 .HasColumnType("numeric(12,2)")
                 .HasPrecision(12, 2);
+                
+                // Datos de entrega del equipo (ORD-006).
+            entity.Property(order => order.DeliveredTo)
+                .HasMaxLength(150);
+
+            entity.Property(order => order.DeliveryObservations)
+                .HasMaxLength(500);
+
+            entity.Property(order => order.DeliveredAt)
+                .HasColumnType("timestamp with time zone");
         });
 
         // Configuración de la bitácora de las órdenes.

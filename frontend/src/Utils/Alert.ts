@@ -62,6 +62,17 @@ export async function ShowError(message: string): Promise<void> {
 }
 
 
+// Aviso cuando la operación se guardó, pero algo secundario falló
+// (por ejemplo, el correo al cliente en ORD-004).
+export async function ShowWarning(message: string): Promise<void> {
+    await Swal.fire({
+        icon: "warning",
+        text: message,
+        confirmButtonText: "Aceptar",
+        confirmButtonColor: PRIMARY_COLOR
+    });
+}
+
 // Ventana con un campo de texto para agregar una opción nueva a una lista
 // (especialidad, tipo de equipo). onSave la guarda y retorna el error, o null si se guardó.
 // Retorna el texto agregado, o null si el usuario cancela.
