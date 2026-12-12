@@ -196,7 +196,7 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
-                        .HasColumnName("Nombre");
+                        .HasColumnName("Name");
 
                     b.HasKey("Id");
 
@@ -236,19 +236,19 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
-                        .HasColumnName("Correo");
+                        .HasColumnName("Email");
 
                     b.Property<bool>("IsEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true)
-                        .HasColumnName("Habilitado");
+                        .HasColumnName("IsEnabled");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)")
-                        .HasColumnName("Nombre");
+                        .HasColumnName("Name");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -257,11 +257,11 @@ namespace backend.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text")
-                        .HasColumnName("Telefono");
+                        .HasColumnName("PhoneNumber");
 
                     b.Property<int>("RoleId")
                         .HasColumnType("integer")
-                        .HasColumnName("IdRol");
+                        .HasColumnName("RoleId");
 
                     b.Property<string>("Rut")
                         .HasMaxLength(10)
@@ -271,7 +271,7 @@ namespace backend.Migrations
                     b.Property<string>("Specialty")
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)")
-                        .HasColumnName("Especialidad");
+                        .HasColumnName("Specialty");
 
                     b.HasKey("Id");
 
@@ -283,7 +283,7 @@ namespace backend.Migrations
                     b.HasIndex("Rut")
                         .IsUnique();
 
-                    b.ToTable("Usuarios", (string)null);
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("TecnoFix.Src.Model.OrderLog", b =>
